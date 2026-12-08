@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { startFixture } from "./fixture.ts";
 
 const authorization = { Authorization: "Bearer offline-admin-token" };
@@ -157,7 +158,7 @@ test("listener binds loopback only and startup fails closed outside explicit loc
     else Reflect.set(env, "NODE_ENV", mode);
     const result = spawnSync(
       process.execPath,
-      [new URL("./serve.ts", import.meta.url).pathname],
+      [fileURLToPath(new URL("./serve.ts", import.meta.url))],
       {
         env,
         encoding: "utf8",
