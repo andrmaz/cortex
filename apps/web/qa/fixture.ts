@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import type {
-  AddressInfo,
   IncomingMessage,
   Server,
   ServerResponse,
@@ -105,7 +105,7 @@ function findRoute(
   if (route) return route;
   const edit =
     method === "PATCH" && /^\/api\/admin\/organizations\/([^/]+)$/.exec(path);
-  if (edit) return { kind: "organization-edit", id: edit[1] };
+  if (edit) return { kind: "organization-edit", id: edit[1]! };
 }
 
 async function handleSession(
