@@ -83,10 +83,12 @@ request interception or production authentication changes are involved.
 
 Extend the listener-local seed and supported-route handlers in
 `apps/web/qa/fixture.ts`, then add real-HTTP tests beside it, checking the real
-API DTOs and controller behavior. Run the fixture suite from the repository root:
+API DTOs and controller behavior. The fixture tests run as part of
+`pnpm --filter @cortex/web test`. To run just the fixture tests from the
+repository root:
 
 ```sh
-node --experimental-strip-types --test apps/web/qa/*.test.ts
+node --experimental-strip-types --test "apps/web/qa/*.test.ts"
 ```
 
 The fixture is explicitly started test tooling outside Next routes; nothing in
