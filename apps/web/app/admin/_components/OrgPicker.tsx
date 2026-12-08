@@ -59,13 +59,13 @@ const fieldStyle: CSSProperties = {
 const labelStyle: CSSProperties = {
   fontSize: "14px",
   fontWeight: 600,
-  color: "#374151",
+  color: "var(--admin-text)",
 };
 
 const selectStyle: CSSProperties = {
   padding: "8px 12px",
-  border: "1px solid #d1d5db",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
   fontSize: "14px",
-  background: "#fff",
+  background: "var(--admin-surface)",
 };

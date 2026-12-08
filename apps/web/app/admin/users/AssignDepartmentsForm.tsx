@@ -63,7 +63,7 @@ export function AssignDepartmentsForm({
       )}
 
       {departments.length === 0 ? (
-        <p style={{ color: "#6b7280", fontStyle: "italic" }}>
+        <p style={{ color: "var(--admin-muted)", fontStyle: "italic" }}>
           Create a department first before assigning users.
         </p>
       ) : (
@@ -113,9 +113,9 @@ const formStyle: CSSProperties = {
   flexDirection: "column",
   gap: "16px",
   padding: "20px",
-  border: "1px solid #e2e8f0",
+  border: "1px solid var(--admin-border)",
   borderRadius: "8px",
-  background: "#f8fafc",
+  background: "var(--admin-surface)",
   maxWidth: "480px",
 };
 
@@ -131,8 +131,8 @@ const rowStyle: CSSProperties = {
   justifyContent: "space-between",
   gap: "16px",
   padding: "8px 12px",
-  background: "#fff",
-  border: "1px solid #e2e8f0",
+  background: "var(--admin-surface)",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
 };
 
@@ -148,13 +148,13 @@ const radioLabelStyle: CSSProperties = {
   alignItems: "center",
   gap: "6px",
   fontSize: "12px",
-  color: "#6b7280",
+  color: "var(--admin-muted)",
 };
 
 const btnStyle: CSSProperties = {
   padding: "8px 16px",
-  background: "#2563eb",
-  color: "#fff",
+  background: "var(--admin-button)",
+  color: "var(--admin-button-text)",
   border: "none",
   borderRadius: "6px",
   fontSize: "14px",
@@ -164,11 +164,11 @@ const btnStyle: CSSProperties = {
 };
 
 const errorStyle: CSSProperties = {
-  color: "#dc2626",
+  color: "var(--admin-danger)",
   fontSize: "13px",
   margin: 0,
   padding: "8px 12px",
-  background: "#fef2f2",
-  border: "1px solid #fecaca",
+  background: "var(--admin-danger-bg)",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
 };

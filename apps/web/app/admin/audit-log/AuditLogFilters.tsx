@@ -99,23 +99,23 @@ const fieldStyle: CSSProperties = {
   gap: "4px",
   fontSize: "14px",
   fontWeight: 600,
-  color: "#374151",
+  color: "var(--admin-text)",
 };
 
 const inputStyle: CSSProperties = {
   padding: "8px 12px",
-  border: "1px solid #d1d5db",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
   fontSize: "14px",
-  background: "#fff",
+  background: "var(--admin-surface)",
 };
 
 const buttonStyle: CSSProperties = {
   padding: "8px 16px",
-  border: "1px solid #2563eb",
+  border: "1px solid var(--admin-accent)",
   borderRadius: "6px",
-  background: "#2563eb",
-  color: "#fff",
+  background: "var(--admin-button)",
+  color: "var(--admin-button-text)",
   fontSize: "14px",
   cursor: "pointer",
 };

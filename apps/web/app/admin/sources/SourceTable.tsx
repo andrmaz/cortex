@@ -36,7 +36,9 @@ export function SourceTable({ sources }: { sources: Source[] }) {
   if (currentSources.length === 0) {
     return (
       <>
-        <p style={{ color: "#6b7280" }}>No sources registered yet.</p>
+        <p style={{ color: "var(--admin-muted)" }}>
+          No sources registered yet.
+        </p>
         {refreshErrorAlert}
       </>
     );
@@ -93,30 +95,42 @@ const tableStyle: CSSProperties = {
 
 const headerCellStyle: CSSProperties = {
   padding: "10px 12px",
-  borderBottom: "2px solid #e2e8f0",
-  color: "#374151",
+  borderBottom: "2px solid var(--admin-border)",
+  color: "var(--admin-text)",
   textAlign: "left",
 };
 
 const cellStyle: CSSProperties = {
   padding: "12px",
-  borderBottom: "1px solid #e2e8f0",
-  color: "#111827",
+  borderBottom: "1px solid var(--admin-border)",
+  color: "var(--admin-text)",
 };
 
 const statusStyle: Record<Source["ingestionStatus"], CSSProperties> = {
-  pending: { color: "#92400e", fontWeight: 600, textTransform: "capitalize" },
-  running: { color: "#1d4ed8", fontWeight: 600, textTransform: "capitalize" },
-  completed: {
-    color: "#15803d",
+  pending: {
+    color: "var(--admin-warning)",
     fontWeight: 600,
     textTransform: "capitalize",
   },
-  failed: { color: "#b91c1c", fontWeight: 600, textTransform: "capitalize" },
+  running: {
+    color: "var(--admin-accent)",
+    fontWeight: 600,
+    textTransform: "capitalize",
+  },
+  completed: {
+    color: "var(--admin-success)",
+    fontWeight: 600,
+    textTransform: "capitalize",
+  },
+  failed: {
+    color: "var(--admin-danger)",
+    fontWeight: 600,
+    textTransform: "capitalize",
+  },
 };
 
 const errorStyle: CSSProperties = {
   margin: "6px 0 0",
-  color: "#b91c1c",
+  color: "var(--admin-danger)",
   whiteSpace: "pre-wrap",
 };

@@ -106,7 +106,7 @@ export function UploadDocumentForm({ sources }: { sources: Source[] }) {
           disabled={isPending || !hasSources}
           style={inputStyle}
         />
-        <small style={{ color: "#6b7280" }}>
+        <small style={{ color: "var(--admin-muted)" }}>
           Plain text, Markdown, CSV, or JSON; maximum 10 MB.
         </small>
       </div>
@@ -119,7 +119,7 @@ export function UploadDocumentForm({ sources }: { sources: Source[] }) {
         {isPending ? "Uploading…" : "Upload and enqueue"}
       </button>
       {!hasSources ? (
-        <p style={{ margin: 0, color: "#6b7280", fontSize: "13px" }}>
+        <p style={{ margin: 0, color: "var(--admin-muted)", fontSize: "13px" }}>
           Register a source before uploading a document.
         </p>
       ) : null}
@@ -153,9 +153,9 @@ const formStyle: CSSProperties = {
   gap: "12px",
   maxWidth: "520px",
   padding: "20px",
-  border: "1px solid #e2e8f0",
+  border: "1px solid var(--admin-border)",
   borderRadius: "8px",
-  background: "#f8fafc",
+  background: "var(--admin-surface)",
 };
 
 const fieldStyle: CSSProperties = {
@@ -165,23 +165,23 @@ const fieldStyle: CSSProperties = {
 };
 
 const labelStyle: CSSProperties = {
-  color: "#374151",
+  color: "var(--admin-text)",
   fontSize: "14px",
   fontWeight: 600,
 };
 
 const inputStyle: CSSProperties = {
   padding: "8px 12px",
-  border: "1px solid #d1d5db",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
-  background: "#fff",
+  background: "var(--admin-surface)",
   fontSize: "14px",
 };
 
 const readOnlyStyle: CSSProperties = {
   ...inputStyle,
-  color: "#4b5563",
-  background: "#f1f5f9",
+  color: "var(--admin-muted)",
+  background: "var(--admin-hover)",
 };
 
 const buttonStyle: CSSProperties = {
@@ -189,8 +189,8 @@ const buttonStyle: CSSProperties = {
   padding: "8px 16px",
   border: "none",
   borderRadius: "6px",
-  color: "#fff",
-  background: "#2563eb",
+  color: "var(--admin-button-text)",
+  background: "var(--admin-button)",
   cursor: "pointer",
   fontSize: "14px",
   fontWeight: 600,
@@ -199,16 +199,16 @@ const buttonStyle: CSSProperties = {
 const errorStyle: CSSProperties = {
   margin: 0,
   padding: "8px 12px",
-  border: "1px solid #fecaca",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
-  color: "#dc2626",
-  background: "#fef2f2",
+  color: "var(--admin-danger)",
+  background: "var(--admin-danger-bg)",
   fontSize: "13px",
 };
 
 const successStyle: CSSProperties = {
   ...errorStyle,
-  borderColor: "#bbf7d0",
-  color: "#15803d",
-  background: "#f0fdf4",
+  borderColor: "var(--admin-border)",
+  color: "var(--admin-success)",
+  background: "var(--admin-success-bg)",
 };

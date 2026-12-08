@@ -2,10 +2,7 @@
 
 import { useActionState, useRef, type CSSProperties } from "react";
 import type { Organization } from "./types";
-import {
-  createOrganizationAction,
-  updateOrganizationAction,
-} from "./actions";
+import { createOrganizationAction, updateOrganizationAction } from "./actions";
 
 interface CreateFormProps {
   onDone?: () => void;
@@ -133,9 +130,9 @@ const formStyle: CSSProperties = {
   flexDirection: "column",
   gap: "12px",
   padding: "20px",
-  border: "1px solid #e2e8f0",
+  border: "1px solid var(--admin-border)",
   borderRadius: "8px",
-  background: "#f8fafc",
+  background: "var(--admin-surface)",
 };
 
 const fieldStyle: CSSProperties = {
@@ -147,21 +144,20 @@ const fieldStyle: CSSProperties = {
 const labelStyle: CSSProperties = {
   fontSize: "14px",
   fontWeight: 600,
-  color: "#374151",
+  color: "var(--admin-text)",
 };
 
 const inputStyle: CSSProperties = {
   padding: "8px 12px",
-  border: "1px solid #d1d5db",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
   fontSize: "14px",
-  outline: "none",
 };
 
 const btnStyle: CSSProperties = {
   padding: "8px 16px",
-  background: "#2563eb",
-  color: "#fff",
+  background: "var(--admin-button)",
+  color: "var(--admin-button-text)",
   border: "none",
   borderRadius: "6px",
   fontSize: "14px",
@@ -171,15 +167,15 @@ const btnStyle: CSSProperties = {
 
 const secondaryBtnStyle: CSSProperties = {
   ...btnStyle,
-  background: "#6b7280",
+  background: "var(--admin-muted)",
 };
 
 const errorStyle: CSSProperties = {
-  color: "#dc2626",
+  color: "var(--admin-danger)",
   fontSize: "13px",
   margin: 0,
   padding: "8px 12px",
-  background: "#fef2f2",
-  border: "1px solid #fecaca",
+  background: "var(--admin-danger-bg)",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
 };

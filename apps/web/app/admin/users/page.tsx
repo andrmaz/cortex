@@ -118,7 +118,13 @@ export default async function UsersPage({ searchParams }: PageProps) {
     <div style={pageStyle}>
       <header style={headerStyle}>
         <h1 style={{ margin: 0, fontSize: "24px" }}>Users</h1>
-        <p style={{ margin: "4px 0 0", color: "#6b7280", fontSize: "14px" }}>
+        <p
+          style={{
+            margin: "4px 0 0",
+            color: "var(--admin-muted)",
+            fontSize: "14px",
+          }}
+        >
           Assign users to one or more departments within an organization.
         </p>
       </header>
@@ -152,7 +158,7 @@ export default async function UsersPage({ searchParams }: PageProps) {
           )}
         </>
       ) : (
-        <p style={{ color: "#6b7280" }}>
+        <p style={{ color: "var(--admin-muted)" }}>
           Select an organization above to manage its users.
         </p>
       )}
@@ -170,7 +176,7 @@ const pageStyle: CSSProperties = {
 const headerStyle: CSSProperties = {
   marginBottom: "32px",
   paddingBottom: "20px",
-  borderBottom: "1px solid #e2e8f0",
+  borderBottom: "1px solid var(--admin-border)",
 };
 
 const sectionStyle: CSSProperties = {
@@ -180,15 +186,15 @@ const sectionStyle: CSSProperties = {
 const sectionTitleStyle: CSSProperties = {
   fontSize: "16px",
   fontWeight: 600,
-  color: "#111827",
+  color: "var(--admin-text)",
   marginBottom: "16px",
 };
 
 const errorBannerStyle: CSSProperties = {
   padding: "12px 16px",
-  background: "#fef2f2",
-  border: "1px solid #fecaca",
+  background: "var(--admin-danger-bg)",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
-  color: "#dc2626",
+  color: "var(--admin-danger)",
   marginBottom: "24px",
 };

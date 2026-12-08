@@ -28,7 +28,9 @@ export default async function AdminLayout({
     <div className={styles.shell}>
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <span className={styles.brand}>Cortex <span>Admin</span></span>
+          <span className={styles.brand}>
+            Cortex <span>Admin</span>
+          </span>
           <nav aria-label="Admin" className={styles.nav}>
             <a href="/admin/organizations">Organizations</a>
             <a href="/admin/departments">Departments</a>

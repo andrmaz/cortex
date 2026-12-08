@@ -22,7 +22,13 @@ export default async function SourcesPage() {
     <main style={pageStyle}>
       <header style={headerStyle}>
         <h1 style={{ margin: 0, fontSize: "24px" }}>Sources</h1>
-        <p style={{ margin: "4px 0 0", color: "#6b7280", fontSize: "14px" }}>
+        <p
+          style={{
+            margin: "4px 0 0",
+            color: "var(--admin-muted)",
+            fontSize: "14px",
+          }}
+        >
           Register organization-owned knowledge sources and enqueue documents
           for ingestion.
         </p>
@@ -64,7 +70,7 @@ const pageStyle: CSSProperties = {
 const headerStyle: CSSProperties = {
   marginBottom: "32px",
   paddingBottom: "20px",
-  borderBottom: "1px solid #e2e8f0",
+  borderBottom: "1px solid var(--admin-border)",
 };
 
 const sectionStyle: CSSProperties = {
@@ -73,15 +79,15 @@ const sectionStyle: CSSProperties = {
 
 const sectionTitleStyle: CSSProperties = {
   marginBottom: "16px",
-  color: "#111827",
+  color: "var(--admin-text)",
   fontSize: "16px",
   fontWeight: 600,
 };
 
 const errorStyle: CSSProperties = {
   padding: "12px 16px",
-  border: "1px solid #fecaca",
+  border: "1px solid var(--admin-border)",
   borderRadius: "6px",
-  color: "#dc2626",
-  background: "#fef2f2",
+  color: "var(--admin-danger)",
+  background: "var(--admin-danger-bg)",
 };
