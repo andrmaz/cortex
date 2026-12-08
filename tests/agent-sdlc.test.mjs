@@ -226,6 +226,18 @@ test("qa screenshot handoff respects the active schema and authorized roots", as
   assert.match(qa, /ephemeral screenshot artifact/i);
   assert.match(qa, /path traversal/i);
   assert.match(qa, /silently.{0,30}permissions/i);
+  assert.match(qa, /local-shell fallback/i);
+  assert.match(qa, /agent-browser screenshot --full/);
+  assert.match(qa, /issue-82[\\/]+01-before\.png/);
+  assert.match(qa, /agent-browser install/);
+  assert.match(qa, /separate.*browser session/i);
+  assert.match(qa, /authenticated browser/i);
+  assert.match(qa, /smoke-tested in this worktree.*agent-browser.*Chrome/i);
+  assert.match(
+    qa,
+    /verifies local capture only.*not app authentication or a GitHub upload/i,
+  );
+  assert.match(qa, /APPDATA.*npm.*agent-browser\.cmd/i);
 });
 
 test("pr skill attaches QA screenshots without replacing the PR body", async () => {
