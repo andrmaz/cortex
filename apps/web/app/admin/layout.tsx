@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AdminNavigation } from "./_components/AdminNavigation";
 import { AdminAccessError, requireAdminAccess } from "./_lib/admin-auth";
 import styles from "./admin.module.css";
 
@@ -31,14 +32,7 @@ export default async function AdminLayout({
           <span className={styles.brand}>
             Cortex <span>Admin</span>
           </span>
-          <nav aria-label="Admin" className={styles.nav}>
-            <a href="/admin/organizations">Organizations</a>
-            <a href="/admin/departments">Departments</a>
-            <a href="/admin/users">Users</a>
-            <a href="/admin/sources">Sources</a>
-            <a href="/admin/policies">Policies</a>
-            <a href="/admin/audit-log">Audit log</a>
-          </nav>
+          <AdminNavigation />
         </div>
       </header>
       <div className={styles.content}>{children}</div>

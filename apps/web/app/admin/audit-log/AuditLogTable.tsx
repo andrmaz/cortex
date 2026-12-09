@@ -11,7 +11,12 @@ export function AuditLogTable({ entries }: { entries: AuditLogEntry[] }) {
   }
 
   return (
-    <div style={{ overflowX: "auto" }}>
+    <div
+      style={{ overflowX: "auto" }}
+      role="region"
+      aria-label="Audit log table"
+      tabIndex={0}
+    >
       <table style={tableStyle}>
         <thead>
           <tr>
@@ -49,7 +54,14 @@ function AuditLogRow({ entry }: { entry: AuditLogEntry }) {
             <dd>{formatLatency(entry.latencyMs)}</dd>
           </dl>
           <h3 style={subheadingStyle}>Policy decision</h3>
-          <pre style={preStyle}>{formatDecision(entry.policyDecision)}</pre>
+          <pre
+            style={preStyle}
+            role="region"
+            aria-label="Policy decision"
+            tabIndex={0}
+          >
+            {formatDecision(entry.policyDecision)}
+          </pre>
           <h3 style={subheadingStyle}>
             Context bundle ({entry.citations.length})
           </h3>

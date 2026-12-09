@@ -22,7 +22,12 @@ export function UserTable({
   }
 
   return (
-    <div style={{ overflowX: "auto" }}>
+    <div
+      style={{ overflowX: "auto" }}
+      role="region"
+      aria-label="Users table"
+      tabIndex={0}
+    >
       <table style={tableStyle}>
         <thead>
           <tr>

@@ -45,7 +45,12 @@ export function SourceTable({ sources }: { sources: Source[] }) {
   }
 
   return (
-    <div style={{ overflowX: "auto" }}>
+    <div
+      style={{ overflowX: "auto" }}
+      role="region"
+      aria-label="Sources table"
+      tabIndex={0}
+    >
       <table style={tableStyle}>
         <thead>
           <tr>

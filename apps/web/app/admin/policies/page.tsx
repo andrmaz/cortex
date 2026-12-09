@@ -33,7 +33,12 @@ function PolicyExample({ sources }: { sources: Source[] }) {
   return (
     <details>
       <summary>Rule example and available source IDs</summary>
-      <pre className={styles.example}>
+      <pre
+        className={styles.example}
+        role="region"
+        aria-label="Rule example"
+        tabIndex={0}
+      >
         {JSON.stringify(
           {
             schemaVersion: 1,
@@ -162,7 +167,12 @@ function PolicyVersionDetails({
         {policy.isActive ? "View policy JSON" : "Edit inactive version"}
       </summary>
       {policy.isActive ? (
-        <pre className={styles.example}>
+        <pre
+          className={styles.example}
+          role="region"
+          aria-label="Policy JSON"
+          tabIndex={0}
+        >
           {JSON.stringify(policy.rulesJson, null, 2)}
         </pre>
       ) : (

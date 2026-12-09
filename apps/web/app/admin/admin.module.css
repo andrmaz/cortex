@@ -104,10 +104,15 @@
   font-weight: 600;
   color: var(--admin-muted);
 }
-.nav a:hover {
+.nav a:hover,
+.nav a[aria-current="page"] {
   background: var(--admin-hover);
   color: var(--admin-accent);
   text-decoration: none;
+}
+.nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .content {
   max-width: 1200px;

@@ -21,7 +21,12 @@ export function OrgTable({ orgs }: OrgTableProps) {
   }
 
   return (
-    <div style={{ overflowX: "auto" }}>
+    <div
+      style={{ overflowX: "auto" }}
+      role="region"
+      aria-label="Organizations table"
+      tabIndex={0}
+    >
       <table style={tableStyle}>
         <thead>
           <tr>

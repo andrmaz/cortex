@@ -40,7 +40,10 @@ test("department table keeps its records in a scrollable container", () => {
       ],
     }),
   );
-  assert.match(html, /^<div style="overflow-x:auto"><table/);
+  assert.match(
+    html,
+    /^<div(?=[^>]* style="overflow-x:auto")(?=[^>]* role="region")(?=[^>]* aria-label="Departments table")(?=[^>]* tabindex="0")[^>]*><table/,
+  );
   assert.match(html, /Research/);
   assert.match(html, /d1/);
   assert.match(
@@ -74,10 +77,17 @@ test("audit table retains expandable decision and citation details in a scrollab
       ],
     }),
   );
-  assert.match(html, /^<div style="overflow-x:auto"><table/);
+  assert.match(
+    html,
+    /^<div(?=[^>]* style="overflow-x:auto")(?=[^>]* role="region")(?=[^>]* aria-label="Audit log table")(?=[^>]* tabindex="0")[^>]*><table/,
+  );
   assert.match(html, /Example query/);
   assert.match(html, /<details>/);
   assert.match(html, /Policy decision/);
+  assert.match(
+    html,
+    /<pre(?=[^>]* role="region")(?=[^>]* aria-label="Policy decision")(?=[^>]* tabindex="0")/,
+  );
   assert.match(html, /chunk1/);
   assert.match(html, /42 ms/);
   assert.match(

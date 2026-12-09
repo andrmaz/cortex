@@ -15,7 +15,12 @@ export function DeptTable({ departments }: DeptTableProps) {
   }
 
   return (
-    <div style={{ overflowX: "auto" }}>
+    <div
+      style={{ overflowX: "auto" }}
+      role="region"
+      aria-label="Departments table"
+      tabIndex={0}
+    >
       <table style={tableStyle}>
         <thead>
           <tr>
