@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useRef } from "react";
+import { useActionState } from "react";
 import type { Organization } from "./types";
 import { createOrganizationAction, updateOrganizationAction } from "./actions";
 import styles from "../admin.module.css";
+import { useCreateActionState } from "../_components/useCreateActionState";
 
 interface CreateFormProps {
   onDone?: () => void;
@@ -19,23 +20,9 @@ type FormState = { error?: string };
 const initialState: FormState = {};
 
 export function CreateOrgForm({ onDone }: CreateFormProps) {
-  const formRef = useRef<HTMLFormElement>(null);
-
-  const boundAction = async (
-    _prev: FormState,
-    formData: FormData,
-  ): Promise<FormState> => {
-    const result = await createOrganizationAction(formData);
-    if (!result.error) {
-      formRef.current?.reset();
-      onDone?.();
-    }
-    return result;
-  };
-
-  const [state, formAction, isPending] = useActionState(
-    boundAction,
-    initialState,
+  const { formRef, state, formAction, isPending } = useCreateActionState(
+    async (_previous, formData) => createOrganizationAction(formData),
+    onDone,
   );
 
   return (

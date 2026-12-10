@@ -65,7 +65,7 @@ export function AssignDepartmentsForm({
         <div className={styles.assignmentList}>
           {departments.map((dept) => (
             <div key={dept.id} className={styles.assignmentRow}>
-              <label>
+              <label className={styles.assignmentPrimary}>
                 <input
                   type="checkbox"
                   name="departmentIds"

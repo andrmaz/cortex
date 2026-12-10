@@ -17,7 +17,7 @@ export default async function AdminLayout({
           <section className={styles.accessGate}>
             <h1>Admin access required</h1>
             <p>{err.message}</p>
-            <p>
+            <p className={styles.accessGateAction}>
               <a href="/auth/login">Sign in with Google</a>
             </p>
           </section>

@@ -1,33 +1,16 @@
 "use client";
 
-import { useActionState, useRef } from "react";
 import { createDepartmentAction } from "./actions";
+import { useCreateActionState } from "../_components/useCreateActionState";
 
 interface CreateFormProps {
   organizationId: string;
 }
 
-type FormState = { error?: string };
-
-const initialState: FormState = {};
-
 export function CreateDeptForm({ organizationId }: CreateFormProps) {
-  const formRef = useRef<HTMLFormElement>(null);
-
-  const boundAction = async (
-    _prev: FormState,
-    formData: FormData,
-  ): Promise<FormState> => {
-    const result = await createDepartmentAction(organizationId, formData);
-    if (!result.error) {
-      formRef.current?.reset();
-    }
-    return result;
-  };
-
-  const [state, formAction, isPending] = useActionState(
-    boundAction,
-    initialState,
+  const { formRef, state, formAction, isPending } = useCreateActionState(
+    async (_previous, formData) =>
+      createDepartmentAction(organizationId, formData),
   );
 
   return (

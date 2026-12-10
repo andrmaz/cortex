@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import { fetchOrganizations } from "../organizations/api";
-import type { Organization } from "../organizations/types";
-import { OrgPicker } from "../_components/OrgPicker";
+import styles from "../admin.module.css";
+import { OrganizationPickerSection } from "../_components/OrganizationPickerSection";
 import { fetchDepartments } from "./api";
 import { DeptTable } from "./DeptTable";
 import { CreateDeptForm } from "./DeptForm";
@@ -40,33 +39,19 @@ interface PageProps {
 export default async function DepartmentsPage({ searchParams }: PageProps) {
   const { orgId } = await searchParams;
 
-  let organizations: Organization[] = [];
-  let orgFetchError: string | null = null;
-  try {
-    organizations = await fetchOrganizations();
-  } catch (err) {
-    orgFetchError =
-      err instanceof Error ? err.message : "Failed to load organizations";
-  }
-
   return (
     <main>
       <header>
         <h1>Departments</h1>
-        <p>
+        <p className={styles.pageDescription}>
           Policy scopes that group users by function within an organization.
         </p>
       </header>
 
-      {orgFetchError ? (
-        <ErrorBanner message={orgFetchError} />
-      ) : (
-        <OrgPicker
-          organizations={organizations}
-          selectedOrgId={orgId}
-          basePath="/admin/departments"
-        />
-      )}
+      <OrganizationPickerSection
+        selectedOrgId={orgId}
+        basePath="/admin/departments"
+      />
 
       {orgId ? (
         <>
@@ -83,7 +68,9 @@ export default async function DepartmentsPage({ searchParams }: PageProps) {
           </section>
         </>
       ) : (
-        <p>Select an organization above to manage its departments.</p>
+        <p className={styles.pageMessage}>
+          Select an organization above to manage its departments.
+        </p>
       )}
     </main>
   );

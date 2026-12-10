@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import styles from "../admin.module.css";
 import { fetchOrganizations } from "../organizations/api";
 import type { Organization } from "../organizations/types";
 import { OrgPicker } from "../_components/OrgPicker";
@@ -146,7 +147,7 @@ export default async function AuditLogPage({ searchParams }: PageProps) {
     <main>
       <header>
         <h1>Audit log</h1>
-        <p>
+        <p className={styles.pageDescription}>
           Read-only history of context queries, policy decisions and the chunks
           returned.
         </p>
@@ -167,7 +168,9 @@ export default async function AuditLogPage({ searchParams }: PageProps) {
           <AuditLogView organizationId={orgId} filters={filters} />
         </Suspense>
       ) : (
-        <p>Select an organization above to view its audit log.</p>
+        <p className={styles.pageMessage}>
+          Select an organization above to view its audit log.
+        </p>
       )}
     </main>
   );

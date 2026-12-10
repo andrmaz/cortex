@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchSourcesAction } from "./actions";
 import { startSourceStatusPolling } from "./source-status-polling";
 import type { Source } from "./types";
-import styles from "../admin.module.css";
+import { AdminTable } from "../_components/AdminTable";
 
 export function SourceTable({ sources }: { sources: Source[] }) {
   const [currentSources, setCurrentSources] = useState(sources);
@@ -41,49 +41,43 @@ export function SourceTable({ sources }: { sources: Source[] }) {
   }
 
   return (
-    <div
-      className={styles.tableScroll}
-      role="region"
-      aria-label="Sources table"
-      tabIndex={0}
-    >
-      <table>
-        <thead>
+    <>
+      <AdminTable
+        ariaLabel="Sources table"
+        columns={[
+          "Name",
+          "Type",
+          "Registered",
+          "Ingestion status",
+          "Completed chunks",
+        ]}
+        rows={currentSources}
+        getRowKey={(source) => source.id}
+        renderRow={(source) => (
           <tr>
-            <th>Name</th>
-            <th>Type</th>
-            <th>Registered</th>
-            <th>Ingestion status</th>
-            <th>Completed chunks</th>
+            <td>{source.name}</td>
+            <td>File upload</td>
+            <td>
+              {new Date(source.createdAt).toLocaleDateString("en-US", {
+                timeZone: "UTC",
+              })}
+            </td>
+            <td>
+              <span data-status={source.ingestionStatus}>
+                {source.ingestionStatus}
+              </span>
+              {source.ingestionStatus === "failed" ? (
+                <p role="alert">
+                  {source.ingestionError ||
+                    "No error details were recorded. Check the ingestion worker logs and retry the upload."}
+                </p>
+              ) : null}
+            </td>
+            <td>{source.completedChunkCount}</td>
           </tr>
-        </thead>
-        <tbody>
-          {currentSources.map((source) => (
-            <tr key={source.id}>
-              <td>{source.name}</td>
-              <td>File upload</td>
-              <td>
-                {new Date(source.createdAt).toLocaleDateString("en-US", {
-                  timeZone: "UTC",
-                })}
-              </td>
-              <td>
-                <span data-status={source.ingestionStatus}>
-                  {source.ingestionStatus}
-                </span>
-                {source.ingestionStatus === "failed" ? (
-                  <p role="alert">
-                    {source.ingestionError ||
-                      "No error details were recorded. Check the ingestion worker logs and retry the upload."}
-                  </p>
-                ) : null}
-              </td>
-              <td>{source.completedChunkCount}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        )}
+      />
       {refreshErrorAlert}
-    </div>
+    </>
   );
 }

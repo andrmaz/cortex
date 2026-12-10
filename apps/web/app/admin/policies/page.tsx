@@ -4,6 +4,7 @@ import { fetchSources } from "../sources/api";
 import { fetchOrganizations } from "../organizations/api";
 import { fetchDepartments } from "../departments/api";
 import { PolicyEditor, PolicyLifecycle } from "./PolicyEditor";
+import adminStyles from "../admin.module.css";
 import type { Policy } from "./types";
 import type { Source } from "../sources/types";
 import type { Department } from "../departments/types";
@@ -207,7 +208,7 @@ function PolicyPageContent({ policies, sources, departments }: PolicyPageData) {
     <main className={styles.page}>
       <header>
         <h1>Policies</h1>
-        <p>
+        <p className={adminStyles.pageDescription}>
           Manage Department policy versions. Activation replaces the current
           active version atomically.
         </p>
@@ -223,7 +224,10 @@ function PolicyPageError({ error }: { error: unknown }) {
     <main className={styles.page}>
       <header>
         <h1>Policies</h1>
-        <p role="alert" className={styles.error}>
+        <p
+          role="alert"
+          className={`${adminStyles.pageDescription} ${styles.error}`}
+        >
           {error instanceof Error ? error.message : "Unable to load policies."}
         </p>
       </header>

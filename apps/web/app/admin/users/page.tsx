@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import { fetchOrganizations } from "../organizations/api";
-import type { Organization } from "../organizations/types";
-import { OrgPicker } from "../_components/OrgPicker";
+import styles from "../admin.module.css";
+import { OrganizationPickerSection } from "../_components/OrganizationPickerSection";
 import { fetchDepartments } from "../departments/api";
 import type { Department } from "../departments/types";
 import { fetchUsers, fetchUserDepartments } from "./api";
@@ -101,31 +100,16 @@ interface PageProps {
 export default async function UsersPage({ searchParams }: PageProps) {
   const { orgId, userId } = await searchParams;
 
-  let organizations: Organization[] = [];
-  let orgFetchError: string | null = null;
-  try {
-    organizations = await fetchOrganizations();
-  } catch (err) {
-    orgFetchError =
-      err instanceof Error ? err.message : "Failed to load organizations";
-  }
-
   return (
     <main>
       <header>
         <h1>Users</h1>
-        <p>Assign users to one or more departments within an organization.</p>
+        <p className={styles.pageDescription}>
+          Assign users to one or more departments within an organization.
+        </p>
       </header>
 
-      {orgFetchError ? (
-        <ErrorBanner message={orgFetchError} />
-      ) : (
-        <OrgPicker
-          organizations={organizations}
-          selectedOrgId={orgId}
-          basePath="/admin/users"
-        />
-      )}
+      <OrganizationPickerSection selectedOrgId={orgId} basePath="/admin/users" />
 
       {orgId ? (
         <>
@@ -146,7 +130,9 @@ export default async function UsersPage({ searchParams }: PageProps) {
           )}
         </>
       ) : (
-        <p>Select an organization above to manage its users.</p>
+        <p className={styles.pageMessage}>
+          Select an organization above to manage its users.
+        </p>
       )}
     </main>
   );

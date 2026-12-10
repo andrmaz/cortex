@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import styles from "../admin.module.css";
 import { fetchOrganizations } from "./api";
 import { OrgTable } from "./OrgTable";
 import { CreateOrgForm } from "./OrgForm";
@@ -31,7 +32,9 @@ export default function OrganizationsPage() {
     <main>
       <header>
         <h1>Organizations</h1>
-        <p>Tenant boundaries that scope all downstream resources.</p>
+        <p className={styles.pageDescription}>
+          Tenant boundaries that scope all downstream resources.
+        </p>
       </header>
 
       <section>

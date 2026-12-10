@@ -1,5 +1,5 @@
 import type { AuditLogEntry } from "./types";
-import styles from "../admin.module.css";
+import { AdminTable } from "../_components/AdminTable";
 
 export function AuditLogTable({ entries }: { entries: AuditLogEntry[] }) {
   if (entries.length === 0) {
@@ -7,29 +7,13 @@ export function AuditLogTable({ entries }: { entries: AuditLogEntry[] }) {
   }
 
   return (
-    <div
-      className={styles.tableScroll}
-      role="region"
-      aria-label="Audit log table"
-      tabIndex={0}
-    >
-      <table>
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Actor</th>
-            <th>Department</th>
-            <th>Query</th>
-            <th>Details</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry) => (
-            <AuditLogRow key={entry.id} entry={entry} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <AdminTable
+      ariaLabel="Audit log table"
+      columns={["Time", "Actor", "Department", "Query", "Details"]}
+      rows={entries}
+      getRowKey={(entry) => entry.id}
+      renderRow={(entry) => <AuditLogRow entry={entry} />}
+    />
   );
 }
 

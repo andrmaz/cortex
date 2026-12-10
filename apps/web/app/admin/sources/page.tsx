@@ -2,6 +2,7 @@ import { fetchSources } from "./api";
 import { CreateSourceForm, UploadDocumentForm } from "./SourceForms";
 import { SourceTable } from "./SourceTable";
 import type { Source } from "./types";
+import styles from "../admin.module.css";
 
 export const metadata = {
   title: "Sources — Cortex Admin",
@@ -21,7 +22,7 @@ export default async function SourcesPage() {
     <main>
       <header>
         <h1>Sources</h1>
-        <p>
+        <p className={styles.pageDescription}>
           Register organization-owned knowledge sources and enqueue documents
           for ingestion.
         </p>
