@@ -1,4 +1,11 @@
 import { createHash } from "node:crypto";
+import type { LangfuseEmbedding } from "@langfuse/tracing";
+import type { OnApplicationShutdown } from "@nestjs/common";
+import {
+  createEmbeddingTracing,
+  finishEmbeddingObservation,
+  type EmbeddingTracing,
+} from "./embedding-tracing";
 
 /** OpenAI text-embedding-3-small default width; used for pgvector column size. */
 const EMBEDDING_DIMENSIONS = 1_536;
@@ -54,22 +61,45 @@ export class DeterministicEmbeddingProvider implements EmbeddingProvider {
 /**
  * OpenAI embeddings via the HTTP API. Requires `OPENAI_API_KEY`.
  */
-export class OpenAIEmbeddingProvider implements EmbeddingProvider {
+export class OpenAIEmbeddingProvider
+  implements EmbeddingProvider, OnApplicationShutdown
+{
   constructor(
     private readonly apiKey: string,
     private readonly model: string = "text-embedding-3-small",
     private readonly fetchImpl: typeof fetch = fetch,
+    private readonly tracing?: EmbeddingTracing,
   ) {}
 
   async embedMany(texts: readonly string[]): Promise<number[][]> {
-    const vectors: number[][] = [];
-    for (const batch of batchTexts(texts)) {
-      vectors.push(...(await this.embedBatch(batch)));
-    }
-    return vectors;
+    if (texts.length === 0) return [];
+
+    const batches = batchTexts(texts);
+    const span = this.tracing?.startRun(texts.length, batches.length);
+    return finishEmbeddingObservation(span, async () => {
+      const vectors: number[][] = [];
+      for (const batch of batches) {
+        const observation = span
+          ? this.tracing?.startBatch(span, this.model, batch.length)
+          : undefined;
+        const embeddings = await finishEmbeddingObservation(observation, () =>
+          this.embedBatch(batch, observation),
+        );
+        vectors.push(...embeddings);
+      }
+      span?.update({ output: { vectorCount: vectors.length } });
+      return vectors;
+    });
   }
 
-  private async embedBatch(texts: readonly string[]): Promise<number[][]> {
+  async onApplicationShutdown(): Promise<void> {
+    await this.tracing?.shutdown();
+  }
+
+  private async embedBatch(
+    texts: readonly string[],
+    observation?: LangfuseEmbedding,
+  ): Promise<number[][]> {
     let response: Response;
     try {
       response = await this.fetchImpl("https://api.openai.com/v1/embeddings", {
@@ -96,6 +126,7 @@ export class OpenAIEmbeddingProvider implements EmbeddingProvider {
     }
 
     if (!response.ok) {
+      observation?.update({ metadata: { httpStatus: response.status } });
       const code = await readProviderErrorCode(response);
       throw new EmbeddingProviderError(
         `Embedding provider error ${response.status}${code ? ` (${code})` : ""}`,
@@ -104,7 +135,16 @@ export class OpenAIEmbeddingProvider implements EmbeddingProvider {
 
     const payload = (await response.json()) as {
       data?: Array<{ embedding?: number[]; index?: number }>;
+      usage?: { prompt_tokens?: unknown };
     };
+    const inputTokens = payload.usage?.prompt_tokens;
+    if (
+      typeof inputTokens === "number" &&
+      Number.isSafeInteger(inputTokens) &&
+      inputTokens >= 0
+    ) {
+      observation?.update({ usageDetails: { input: inputTokens } });
+    }
     const rows = payload.data;
     if (!Array.isArray(rows) || rows.length !== texts.length) {
       throw new EmbeddingProviderError(
@@ -112,17 +152,22 @@ export class OpenAIEmbeddingProvider implements EmbeddingProvider {
       );
     }
 
-    return [...rows]
+    const vectors = [...rows]
       .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
       .map((row) => {
         const embedding = row.embedding;
-        if (!Array.isArray(embedding) || embedding.length !== EMBEDDING_DIMENSIONS) {
+        if (
+          !Array.isArray(embedding) ||
+          embedding.length !== EMBEDDING_DIMENSIONS
+        ) {
           throw new EmbeddingProviderError(
             `Embedding provider returned a vector of length ${embedding?.length ?? 0}, expected ${EMBEDDING_DIMENSIONS}`,
           );
         }
         return embedding;
       });
+    observation?.update({ output: { vectorCount: vectors.length } });
+    return vectors;
   }
 }
 
@@ -167,6 +212,8 @@ export function createEmbeddingProviderFromEnv(
       return new OpenAIEmbeddingProvider(
         apiKey,
         env["OPENAI_EMBEDDING_MODEL"] ?? "text-embedding-3-small",
+        fetch,
+        createEmbeddingTracing(env),
       );
     }
     default:

@@ -1,20 +1,11 @@
 import { Module } from "@nestjs/common";
-import {
-  createEmbeddingProviderFromEnv,
-  EMBEDDING_PROVIDER,
-} from "../ingestion/embedding.provider";
+import { EmbeddingModule } from "../ingestion/embedding.module";
 import { PrismaModule } from "../prisma/prisma.module";
 import { RetrievalService } from "./retrieval.service";
 
 @Module({
-  imports: [PrismaModule],
-  providers: [
-    RetrievalService,
-    {
-      provide: EMBEDDING_PROVIDER,
-      useFactory: () => createEmbeddingProviderFromEnv(),
-    },
-  ],
+  imports: [PrismaModule, EmbeddingModule],
+  providers: [RetrievalService],
   exports: [RetrievalService],
 })
 export class RetrievalModule {}

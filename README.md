@@ -6,7 +6,7 @@ A TypeScript monorepo for an MCP-first context, policy, and audit platform.
 
 ### Prerequisites
 
-- Node.js >= 18
+- Node.js >= 22.12
 - pnpm 9.x
 - Docker (for local development with PostgreSQL and Redis)
 
@@ -31,6 +31,23 @@ docker-compose up -d
 # Run all apps in development mode
 pnpm dev
 ```
+
+### Langfuse tracing (optional)
+
+With `EMBEDDING_PROVIDER=openai` and `OPENAI_API_KEY` configured, set
+`LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY` in the API
+process environment, then restart the API. `pnpm dev` forwards these variables to
+the API; copying `.env.example` alone does not load them. Use the base URL for
+your Langfuse Cloud region or self-hosted Langfuse v4.59+ deployment. Use HTTPS,
+except for a local loopback instance. Keep keys out of source control.
+
+Ingest a test document or run a retrieval query, then look for `embed-texts` in
+your Langfuse project's **Tracing** view. Each trace groups one embedding
+operation and its OpenAI batches, with timings, model, counts, reported token
+usage, and sanitized failure status. Cortex does not export document text,
+queries, embedding vectors, organization or user identifiers, or provider
+error bodies. No traces are sent in deterministic mode or without complete
+Langfuse configuration.
 
 ## Project Structure
 

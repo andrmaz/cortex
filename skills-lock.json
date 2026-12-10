@@ -37,6 +37,13 @@
       "skillPath": "skills/engineering/implement/SKILL.md",
       "computedHash": "069487948f4611087b0f6350e381d47b9acb685d4aba9a85f55f8067c3ff8255"
     },
+    "langfuse": {
+      "source": "langfuse/skills",
+      "sourceType": "github",
+      "skillPath": "skills/langfuse/SKILL.md",
+      "computedHash": "be7071becb6778d02109a77c564a67c633b9decae2eb5350ab3ff9817732c84c",
+      "commit": "efefd931f34be4107f69350d258af7f88e9b07cd"
+    },
     "migrate-to-shoehorn": {
       "source": "mattpocock/skills",
       "sourceType": "github",
