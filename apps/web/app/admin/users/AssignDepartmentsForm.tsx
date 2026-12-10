@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState, type CSSProperties } from "react";
+import { useActionState, useState } from "react";
 import type { Department } from "../departments/types";
 import type { UserDepartmentAssignment } from "./types";
 import { assignDepartmentsAction } from "./actions";
+import styles from "../admin.module.css";
 
 interface AssignDepartmentsFormProps {
   userId: string;
@@ -53,24 +54,18 @@ export function AssignDepartmentsForm({
   }
 
   return (
-    <form action={formAction} style={formStyle}>
-      <h3 style={{ margin: "0 0 12px" }}>Assign departments</h3>
+    <form action={formAction}>
+      <h3>Assign departments</h3>
 
-      {state.error && (
-        <p role="alert" style={errorStyle}>
-          {state.error}
-        </p>
-      )}
+      {state.error && <p role="alert">{state.error}</p>}
 
       {departments.length === 0 ? (
-        <p style={{ color: "#6b7280", fontStyle: "italic" }}>
-          Create a department first before assigning users.
-        </p>
+        <p>Create a department first before assigning users.</p>
       ) : (
-        <div style={listStyle}>
+        <div className={styles.assignmentList}>
           {departments.map((dept) => (
-            <div key={dept.id} style={rowStyle}>
-              <label style={checkboxLabelStyle}>
+            <div key={dept.id} className={styles.assignmentRow}>
+              <label className={styles.assignmentPrimary}>
                 <input
                   type="checkbox"
                   name="departmentIds"
@@ -81,7 +76,7 @@ export function AssignDepartmentsForm({
                 />
                 {dept.name}
               </label>
-              <label style={radioLabelStyle}>
+              <label>
                 <input
                   type="radio"
                   name="primaryDepartmentId"
@@ -97,78 +92,9 @@ export function AssignDepartmentsForm({
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={isPending || departments.length === 0}
-        style={btnStyle}
-      >
+      <button type="submit" disabled={isPending || departments.length === 0}>
         {isPending ? "Saving…" : "Save assignment"}
       </button>
     </form>
   );
 }
-
-const formStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "16px",
-  padding: "20px",
-  border: "1px solid #e2e8f0",
-  borderRadius: "8px",
-  background: "#f8fafc",
-  maxWidth: "480px",
-};
-
-const listStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "8px",
-};
-
-const rowStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: "16px",
-  padding: "8px 12px",
-  background: "#fff",
-  border: "1px solid #e2e8f0",
-  borderRadius: "6px",
-};
-
-const checkboxLabelStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: "8px",
-  fontSize: "14px",
-};
-
-const radioLabelStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  gap: "6px",
-  fontSize: "12px",
-  color: "#6b7280",
-};
-
-const btnStyle: CSSProperties = {
-  padding: "8px 16px",
-  background: "#2563eb",
-  color: "#fff",
-  border: "none",
-  borderRadius: "6px",
-  fontSize: "14px",
-  fontWeight: 600,
-  cursor: "pointer",
-  alignSelf: "flex-start",
-};
-
-const errorStyle: CSSProperties = {
-  color: "#dc2626",
-  fontSize: "13px",
-  margin: 0,
-  padding: "8px 12px",
-  background: "#fef2f2",
-  border: "1px solid #fecaca",
-  borderRadius: "6px",
-};

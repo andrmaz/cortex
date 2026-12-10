@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { CSSProperties } from "react";
 import type { Organization } from "../organizations/types";
+import styles from "../admin.module.css";
 
 interface OrgPickerProps {
   organizations: Organization[];
@@ -24,10 +24,8 @@ export function OrgPicker({
   const router = useRouter();
 
   return (
-    <div style={fieldStyle}>
-      <label htmlFor="org-picker" style={labelStyle}>
-        Organization
-      </label>
+    <div className={styles.orgPicker}>
+      <label htmlFor="org-picker">Organization</label>
       <select
         id="org-picker"
         value={selectedOrgId ?? ""}
@@ -35,7 +33,6 @@ export function OrgPicker({
           const orgId = e.target.value;
           router.push(orgId ? `${basePath}?orgId=${orgId}` : basePath);
         }}
-        style={selectStyle}
       >
         <option value="">Select an organization…</option>
         {organizations.map((org) => (
@@ -47,25 +44,3 @@ export function OrgPicker({
     </div>
   );
 }
-
-const fieldStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "4px",
-  maxWidth: "320px",
-  marginBottom: "24px",
-};
-
-const labelStyle: CSSProperties = {
-  fontSize: "14px",
-  fontWeight: 600,
-  color: "#374151",
-};
-
-const selectStyle: CSSProperties = {
-  padding: "8px 12px",
-  border: "1px solid #d1d5db",
-  borderRadius: "6px",
-  fontSize: "14px",
-  background: "#fff",
-};

@@ -1,5 +1,6 @@
-import { Suspense, type CSSProperties } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
+import styles from "../admin.module.css";
 import { fetchOrganizations } from "../organizations/api";
 import type { Organization } from "../organizations/types";
 import { OrgPicker } from "../_components/OrgPicker";
@@ -19,11 +20,7 @@ export const metadata = {
 };
 
 function ErrorBanner({ message }: { message: string }) {
-  return (
-    <div role="alert" style={errorBannerStyle}>
-      {message}
-    </div>
-  );
+  return <div role="alert">{message}</div>;
 }
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -49,7 +46,7 @@ function OlderEntriesLink({
     cursor: nextCursor,
   });
   return (
-    <p style={{ marginTop: "16px" }}>
+    <p>
       <Link href={`/admin/audit-log${query}`}>Older entries â†’</Link>
     </p>
   );
@@ -147,10 +144,10 @@ export default async function AuditLogPage({ searchParams }: PageProps) {
   };
 
   return (
-    <div style={pageStyle}>
-      <header style={headerStyle}>
-        <h1 style={{ margin: 0, fontSize: "24px" }}>Audit log</h1>
-        <p style={{ margin: "4px 0 0", color: "#6b7280", fontSize: "14px" }}>
+    <main>
+      <header>
+        <h1>Audit log</h1>
+        <p className={styles.pageDescription}>
           Read-only history of context queries, policy decisions and the chunks
           returned.
         </p>
@@ -171,32 +168,10 @@ export default async function AuditLogPage({ searchParams }: PageProps) {
           <AuditLogView organizationId={orgId} filters={filters} />
         </Suspense>
       ) : (
-        <p style={{ color: "#6b7280" }}>
+        <p className={styles.pageMessage}>
           Select an organization above to view its audit log.
         </p>
       )}
-    </div>
+    </main>
   );
 }
-
-const pageStyle: CSSProperties = {
-  maxWidth: "1100px",
-  margin: "0 auto",
-  padding: "32px 24px",
-  fontFamily: "system-ui, -apple-system, sans-serif",
-};
-
-const headerStyle: CSSProperties = {
-  marginBottom: "32px",
-  paddingBottom: "20px",
-  borderBottom: "1px solid #e2e8f0",
-};
-
-const errorBannerStyle: CSSProperties = {
-  padding: "12px 16px",
-  background: "#fef2f2",
-  border: "1px solid #fecaca",
-  borderRadius: "6px",
-  color: "#dc2626",
-  marginBottom: "24px",
-};
