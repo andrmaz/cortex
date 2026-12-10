@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { Department } from "../departments/types";
 import type { AdminUser } from "../users/types";
 import type { AuditLogFilterValues } from "./types";
@@ -18,35 +17,29 @@ export function AuditLogFilters({
   values,
 }: AuditLogFiltersProps) {
   return (
-    <form method="get" action="/admin/audit-log" style={formStyle}>
+    <form method="get" action="/admin/audit-log">
       <input type="hidden" name="orgId" value={organizationId} />
-      <label style={fieldStyle}>
+      <label>
         From (UTC)
         <input
           type="datetime-local"
           name="from"
           step="1"
           defaultValue={toLocalInput(values.from)}
-          style={inputStyle}
         />
       </label>
-      <label style={fieldStyle}>
+      <label>
         To (UTC)
         <input
           type="datetime-local"
           name="to"
           step="1"
           defaultValue={toLocalInput(values.to)}
-          style={inputStyle}
         />
       </label>
-      <label style={fieldStyle}>
+      <label>
         User
-        <select
-          name="userId"
-          defaultValue={values.userId ?? ""}
-          style={inputStyle}
-        >
+        <select name="userId" defaultValue={values.userId ?? ""}>
           <option value="">All users</option>
           {users.map((u) => (
             <option key={u.id} value={u.id}>
@@ -55,13 +48,9 @@ export function AuditLogFilters({
           ))}
         </select>
       </label>
-      <label style={fieldStyle}>
+      <label>
         Department
-        <select
-          name="departmentId"
-          defaultValue={values.departmentId ?? ""}
-          style={inputStyle}
-        >
+        <select name="departmentId" defaultValue={values.departmentId ?? ""}>
           <option value="">All departments</option>
           {departments.map((d) => (
             <option key={d.id} value={d.id}>
@@ -70,9 +59,7 @@ export function AuditLogFilters({
           ))}
         </select>
       </label>
-      <button type="submit" style={buttonStyle}>
-        Apply filters
-      </button>
+      <button type="submit">Apply filters</button>
     </form>
   );
 }
@@ -84,38 +71,3 @@ function toLocalInput(value?: string): string {
     ? date.toISOString().slice(0, 19)
     : "";
 }
-
-const formStyle: CSSProperties = {
-  display: "flex",
-  flexWrap: "wrap",
-  gap: "12px",
-  alignItems: "flex-end",
-  marginBottom: "24px",
-};
-
-const fieldStyle: CSSProperties = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "4px",
-  fontSize: "14px",
-  fontWeight: 600,
-  color: "#374151",
-};
-
-const inputStyle: CSSProperties = {
-  padding: "8px 12px",
-  border: "1px solid #d1d5db",
-  borderRadius: "6px",
-  fontSize: "14px",
-  background: "#fff",
-};
-
-const buttonStyle: CSSProperties = {
-  padding: "8px 16px",
-  border: "1px solid #2563eb",
-  borderRadius: "6px",
-  background: "#2563eb",
-  color: "#fff",
-  fontSize: "14px",
-  cursor: "pointer",
-};

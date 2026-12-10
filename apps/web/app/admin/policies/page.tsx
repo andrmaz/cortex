@@ -33,7 +33,7 @@ function PolicyExample({ sources }: { sources: Source[] }) {
   return (
     <details>
       <summary>Rule example and available source IDs</summary>
-      <pre className={styles.example}>
+      <pre className={styles.example} tabIndex={0}>
         {JSON.stringify(
           {
             schemaVersion: 1,
@@ -143,8 +143,10 @@ function PolicyVersionHeading({
 function PolicyVersionStatus({ policy }: { policy: Policy }) {
   return (
     <p>
-      <strong>{policy.isActive ? "Active" : "Inactive"}</strong> · Updated{" "}
-      {new Date(policy.updatedAt).toISOString()}
+      <strong data-status={policy.isActive ? "active" : "inactive"}>
+        {policy.isActive ? "Active" : "Inactive"}
+      </strong>{" "}
+      · Updated {new Date(policy.updatedAt).toISOString()}
     </p>
   );
 }
@@ -162,7 +164,7 @@ function PolicyVersionDetails({
         {policy.isActive ? "View policy JSON" : "Edit inactive version"}
       </summary>
       {policy.isActive ? (
-        <pre className={styles.example}>
+        <pre className={styles.example} tabIndex={0}>
           {JSON.stringify(policy.rulesJson, null, 2)}
         </pre>
       ) : (
@@ -203,11 +205,13 @@ function PolicyVersions({
 function PolicyPageContent({ policies, sources, departments }: PolicyPageData) {
   return (
     <main className={styles.page}>
-      <h1>Policies</h1>
-      <p>
-        Manage Department policy versions. Activation replaces the current
-        active version atomically.
-      </p>
+      <header>
+        <h1>Policies</h1>
+        <p>
+          Manage Department policy versions. Activation replaces the current
+          active version atomically.
+        </p>
+      </header>
       <PolicyCreation departments={departments} sources={sources} />
       <PolicyVersions policies={policies} departments={departments} />
     </main>
@@ -217,10 +221,12 @@ function PolicyPageContent({ policies, sources, departments }: PolicyPageData) {
 function PolicyPageError({ error }: { error: unknown }) {
   return (
     <main className={styles.page}>
-      <h1>Policies</h1>
-      <p role="alert" className={styles.error}>
-        {error instanceof Error ? error.message : "Unable to load policies."}
-      </p>
+      <header>
+        <h1>Policies</h1>
+        <p role="alert" className={styles.error}>
+          {error instanceof Error ? error.message : "Unable to load policies."}
+        </p>
+      </header>
       <Link href="/admin/policies">Try again</Link>
     </main>
   );
