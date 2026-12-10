@@ -33,6 +33,37 @@ async function readProviderErrorCode(
   }
 }
 
+async function requestEmbeddingBatch(
+  fetchImpl: typeof fetch,
+  apiKey: string,
+  model: string,
+  texts: readonly string[],
+): Promise<Response> {
+  try {
+    return await fetchImpl("https://api.openai.com/v1/embeddings", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        input: texts,
+        // text-embedding-3* defaults exceed the database vector width.
+        ...(model.startsWith("text-embedding-3")
+          ? { dimensions: EMBEDDING_DIMENSIONS }
+          : {}),
+      }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch (error) {
+    throw new EmbeddingProviderError(
+      `Embedding request failed: ${error instanceof Error ? error.name : "unknown error"}`,
+      { cause: error },
+    );
+  }
+}
+
 export const EMBEDDING_PROVIDER = Symbol("EMBEDDING_PROVIDER");
 
 export interface EmbeddingProvider {
@@ -100,31 +131,12 @@ export class OpenAIEmbeddingProvider
     texts: readonly string[],
     observation?: LangfuseEmbedding,
   ): Promise<number[][]> {
-    let response: Response;
-    try {
-      response = await this.fetchImpl("https://api.openai.com/v1/embeddings", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${this.apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: this.model,
-          input: texts,
-          // text-embedding-3* default to wider vectors than the DB column.
-          ...(this.model.startsWith("text-embedding-3")
-            ? { dimensions: EMBEDDING_DIMENSIONS }
-            : {}),
-        }),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      });
-    } catch (error) {
-      throw new EmbeddingProviderError(
-        `Embedding request failed: ${error instanceof Error ? error.name : "unknown error"}`,
-        { cause: error },
-      );
-    }
-
+    const response = await requestEmbeddingBatch(
+      this.fetchImpl,
+      this.apiKey,
+      this.model,
+      texts,
+    );
     if (!response.ok) {
       observation?.update({ metadata: { httpStatus: response.status } });
       const code = await readProviderErrorCode(response);
