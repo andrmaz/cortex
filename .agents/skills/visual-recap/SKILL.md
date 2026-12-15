@@ -223,7 +223,7 @@ unless the user explicitly asks. A text-match screenshot is not enough;
 visually inspect the captured image. When no browser is available (for example
 a headless CI agent), state that in the recap handoff instead.
 
-## Top Canvas Recaps — read `../visual-plan/references/canvas.md`
+## Top Canvas Recaps
 
 When a recap includes a top canvas, storyboard, or flow view, READ
 `../visual-plan/references/canvas.md` before authoring `canvas.mdx`. Recap
