@@ -17,12 +17,6 @@ Problems with `as` in tests:
 - Must manually specify target type
 - Double-as (`as unknown as Type`) for intentionally wrong data
 
-## Install
-
-```bash
-npm i @total-typescript/shoehorn
-```
-
 ## Migration patterns
 
 ### Large objects with few needed properties
