@@ -225,8 +225,8 @@ a headless CI agent), state that in the recap handoff instead.
 
 ## Top Canvas Recaps
 
-When a recap includes a top canvas, storyboard, or flow view, READ
-`../visual-plan/references/canvas.md` before authoring `canvas.mdx`. Recap
+When a recap includes a top canvas, storyboard, or flow view, apply the HTML
+wireframe rules below before authoring `canvas.mdx`. Recap
 canvas artboards must use the same HTML wireframe path as good document-body
 wireframes: `<Screen surface="..." html={...} />` with a semantic HTML fragment.
 Do not author fresh kit-tree children such as `<FrameScreen>`, `<Card>`,
