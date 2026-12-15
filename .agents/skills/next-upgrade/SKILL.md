@@ -32,7 +32,7 @@ Upgrade the current project to the latest Next.js version following official mig
 
 5. **Update dependencies**: Upgrade Next.js and peer dependencies together:
    ```bash
-   npm install next@latest react@latest react-dom@latest
+   pnpm --filter <workspace> add next@latest react@latest react-dom@latest
    ```
 
 6. **Review breaking changes**: Check the upgrade guide for manual changes needed:
