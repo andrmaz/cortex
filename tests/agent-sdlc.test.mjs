@@ -227,7 +227,7 @@ test("qa screenshot handoff respects the active schema and authorized roots", as
   assert.match(qa, /path traversal/i);
   assert.match(qa, /silently.{0,30}permissions/i);
   assert.match(qa, /local-shell fallback/i);
-  assert.match(qa, /agent-browser screenshot --full/);
+  assert.match(qa, /agent-browser screenshot body \$png --full/);
   assert.match(qa, /issue-82[\\/]+01-before\.png/);
   assert.match(qa, /agent-browser install/);
   assert.match(qa, /separate.*browser session/i);

@@ -17,12 +17,6 @@ Problems with `as` in tests:
 - Must manually specify target type
 - Double-as (`as unknown as Type`) for intentionally wrong data
 
-## Install
-
-```bash
-npm i @total-typescript/shoehorn
-```
-
 ## Migration patterns
 
 ### Large objects with few needed properties
@@ -110,7 +104,7 @@ getUser(fromAny({ body: { id: 123 } }));
    - Do they need to pass intentionally wrong data for error testing?
 
 2. **Install and migrate**:
-   - [ ] Install: `npm i @total-typescript/shoehorn`
+   - [ ] If absent from the target workspace, add the test dependency with `pnpm --filter <workspace> add -D @total-typescript/shoehorn`.
    - [ ] Find test files with `as` assertions: `grep -r " as [A-Z]" --include="*.test.ts" --include="*.spec.ts"`
    - [ ] Replace `as Type` with `fromPartial()`
    - [ ] Replace `as unknown as Type` with `fromAny()`
