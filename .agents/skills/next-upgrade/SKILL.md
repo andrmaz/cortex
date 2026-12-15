@@ -42,7 +42,7 @@ Upgrade the current project to the latest Next.js version following official mig
 
 7. **Update TypeScript types** (if applicable):
    ```bash
-   npm install @types/react@latest @types/react-dom@latest
+   pnpm --filter <workspace> add -D @types/react@latest @types/react-dom@latest
    ```
 
 8. **Test the upgrade**:
