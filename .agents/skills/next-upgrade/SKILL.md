@@ -10,7 +10,7 @@ Upgrade the current project to the latest Next.js version following official mig
 
 ## Instructions
 
-1. **Detect current version**: Read `package.json` to identify the current Next.js version and related dependencies (React, React DOM, etc.)
+1. **Detect current version**: Read the target app's `package.json` in `apps/web` or `apps/docs` for its package name and Next.js, React, and React DOM versions.
 
 2. **Fetch the latest upgrade guide**: Use WebFetch to get the official upgrade documentation:
    - Codemods: https://nextjs.org/docs/app/guides/upgrading/codemods
