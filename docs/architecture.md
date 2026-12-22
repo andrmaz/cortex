@@ -55,7 +55,7 @@ flowchart LR
 ### Authentication and request flow
 
 1. The Admin Web sends the browser to the API's Google OAuth route.
-2. After Google returns a verified identity, the API resolves the User and issues a short-lived, single-use code.
+2. The API checks the Google subject, verified email and hosted domain against the [Workspace registration](agents/security.md#google-workspace-onboarding) on every sign-in. The registered Organization ID determines membership independently of its display name. New Users start as members. Returning Users must match their stored Organization and email and retain their role. Only successful sign-ins receive a short-lived, single-use code. A privileged operator can bootstrap the first Admin after member sign-in.
 3. The API redirects the browser to the Admin Web callback with that code; the web server exchanges it with the API and stores the returned session token in an HTTP-only cookie.
 4. Admin pages verify the session and role through `GET /api/me`. Server-rendered pages and server actions call the API with the token from that cookie.
 

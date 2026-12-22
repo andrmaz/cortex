@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { Test, type TestingModule } from "@nestjs/testing";
-import { UnauthorizedException, BadRequestException } from "@nestjs/common";
+import { UnauthorizedException } from "@nestjs/common";
 import { UserService } from "./user.service";
 import { PrismaService } from "../prisma/prisma.service";
 
@@ -14,13 +14,13 @@ const mockUser = {
   updatedAt: new Date(),
 };
 
-const mockOrg = { id: "org-1", name: "acme.com" };
+const mockOrg = { id: "org-1", name: "Acme Ltd" };
 
 const mockPrisma = {
   user: {
+    findFirst: vi.fn(),
     findUnique: vi.fn(),
     create: vi.fn(),
-    upsert: vi.fn(),
   },
   organization: {
     findUnique: vi.fn(),
@@ -47,161 +47,85 @@ describe("UserService", () => {
   });
 
   describe("findOrCreate", () => {
-    it("returns an existing user without touching org or create", async () => {
+    const identity = {
+      googleSub: mockUser.googleSub,
+      email: mockUser.email,
+      hostedDomain: "ACME.com",
+    };
+    beforeEach(() => {
+      vi.stubEnv("GOOGLE_WORKSPACE_ORGANIZATIONS", "acme.com=org-1");
+      mockPrisma.organization.findUnique.mockResolvedValue(mockOrg);
       mockPrisma.user.findUnique.mockResolvedValue(mockUser);
-
-      const result = await service.findOrCreate({
-        googleSub: "google-sub-123",
-        email: "alice@acme.com",
-      });
-
-      expect(result).toBe(mockUser);
-      expect(mockPrisma.organization.findUnique).not.toHaveBeenCalled();
-      expect(mockPrisma.user.create).not.toHaveBeenCalled();
-      expect(mockPrisma.user.upsert).not.toHaveBeenCalled();
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
     });
 
-    it("creates a new user when org is found for the email domain", async () => {
-      mockPrisma.user.findUnique.mockResolvedValue(null);
-      mockPrisma.organization.findUnique.mockResolvedValue(mockOrg);
-      mockPrisma.user.create.mockResolvedValue(mockUser);
+    it.each([
+      "",
+      "example.org=org-1",
+      "acme.com=org-1,ACME.COM=org-2",
+      "acme.com=org-1,other.org=org-1",
+      "acme.com=org-1,*.org=org-2",
+      "acme.com=",
+    ])(
+      "denies returning Users with unknown or invalid registrations %s",
+      async (config) => {
+        vi.stubEnv("GOOGLE_WORKSPACE_ORGANIZATIONS", config);
+        await expect(service.findOrCreate(identity)).rejects.toThrow(
+          UnauthorizedException,
+        );
+      },
+    );
 
-      const result = await service.findOrCreate({
-        googleSub: "google-sub-123",
-        email: "alice@acme.com",
-      });
-
-      expect(result).toBe(mockUser);
-      expect(mockPrisma.user.create).toHaveBeenCalledWith({
-        data: {
-          googleSub: "google-sub-123",
-          email: "alice@acme.com",
-          role: "member",
-          organizationId: "org-1",
-        },
-      });
-    });
-
-    it("queries org using findUnique on the domain (Organization.name is @unique)", async () => {
-      mockPrisma.user.findUnique.mockResolvedValue(null);
-      mockPrisma.organization.findUnique.mockResolvedValue(null);
-
+    it.each([
+      { hostedDomain: "" },
+      { hostedDomain: "other.com" },
+      { googleSub: " " },
+      { email: "alice@@acme.com" },
+      { email: "@acme.com" },
+    ])("denies invalid claims %j", async (claims) => {
       await expect(
-        service.findOrCreate({
-          googleSub: "google-sub-123",
-          email: "bob@example.org",
-        }),
+        service.findOrCreate({ ...identity, ...claims }),
       ).rejects.toThrow(UnauthorizedException);
-
-      expect(mockPrisma.organization.findUnique).toHaveBeenCalledWith({
-        where: { name: "example.org" },
-      });
     });
 
-    it("throws UnauthorizedException when no org matches the email domain", async () => {
-      mockPrisma.user.findUnique.mockResolvedValue(null);
+    it("requires the registered Organization to exist", async () => {
       mockPrisma.organization.findUnique.mockResolvedValue(null);
-
-      await expect(
-        service.findOrCreate({
-          googleSub: "google-sub-123",
-          email: "alice@unknown.com",
-        }),
-      ).rejects.toThrow(UnauthorizedException);
-
-      expect(mockPrisma.user.create).not.toHaveBeenCalled();
+      await expect(service.findOrCreate(identity)).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
 
-    it("throws BadRequestException for email without @ symbol", async () => {
-      mockPrisma.user.findUnique.mockResolvedValue(null);
-
-      await expect(
-        service.findOrCreate({
-          googleSub: "google-sub-123",
-          email: "notanemail",
-        }),
-      ).rejects.toThrow(BadRequestException);
-
-      expect(mockPrisma.organization.findUnique).not.toHaveBeenCalled();
-    });
-
-    it("throws BadRequestException for email starting with @ (empty local part)", async () => {
-      mockPrisma.user.findUnique.mockResolvedValue(null);
-
-      await expect(
-        service.findOrCreate({
-          googleSub: "google-sub-123",
-          email: "@domain.com",
-        }),
-      ).rejects.toThrow(BadRequestException);
-    });
-
-    it("does not include PII in BadRequestException message", async () => {
-      mockPrisma.user.findUnique.mockResolvedValue(null);
-
-      let caughtMessage = "";
-      try {
-        await service.findOrCreate({
-          googleSub: "google-sub-123",
-          email: "bademailformat",
-        });
-      } catch (err) {
-        if (err instanceof BadRequestException) {
-          caughtMessage = err.message;
-        }
-      }
-
-      expect(caughtMessage).toBe("Invalid email format");
-      expect(caughtMessage).not.toContain("bademailformat");
-    });
-
-    it("recovers from a concurrent-creation race via upsert on P2002", async () => {
-      mockPrisma.user.findUnique
-        .mockResolvedValueOnce(null) // pre-check returns null
-        .mockResolvedValue(undefined); // not called in upsert path
-      mockPrisma.organization.findUnique.mockResolvedValue(mockOrg);
-
-      const p2002 = Object.assign(new Error("Unique constraint failed"), {
-        code: "P2002",
+    it("refuses to move a returning User", async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        ...mockUser,
+        organizationId: "another",
       });
-      mockPrisma.user.create.mockRejectedValue(p2002);
-      mockPrisma.user.upsert.mockResolvedValue(mockUser);
-
-      const result = await service.findOrCreate({
-        googleSub: "google-sub-123",
-        email: "alice@acme.com",
-      });
-
-      expect(result).toBe(mockUser);
-      expect(mockPrisma.user.upsert).toHaveBeenCalledWith({
-        where: { googleSub: "google-sub-123" },
-        update: {},
-        create: {
-          googleSub: "google-sub-123",
-          email: "alice@acme.com",
-          role: "member",
-          organizationId: "org-1",
-        },
-      });
+      await expect(service.findOrCreate(identity)).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
 
-    it("re-throws non-P2002 database errors", async () => {
+    it.each([null, { ...mockUser, organizationId: "another" }])(
+      "checks identity and Organization after a unique conflict",
+      async (winner) => {
+        mockPrisma.user.findUnique
+          .mockResolvedValueOnce(null)
+          .mockResolvedValueOnce(winner);
+        mockPrisma.user.create.mockRejectedValue({ code: "P2002" });
+        await expect(service.findOrCreate(identity)).rejects.toThrow(
+          UnauthorizedException,
+        );
+      },
+    );
+
+    it("propagates database failures", async () => {
       mockPrisma.user.findUnique.mockResolvedValue(null);
-      mockPrisma.organization.findUnique.mockResolvedValue(mockOrg);
-
-      const dbError = Object.assign(new Error("Connection refused"), {
-        code: "P1001",
-      });
-      mockPrisma.user.create.mockRejectedValue(dbError);
-
-      await expect(
-        service.findOrCreate({
-          googleSub: "google-sub-123",
-          email: "alice@acme.com",
-        }),
-      ).rejects.toThrow("Connection refused");
-
-      expect(mockPrisma.user.upsert).not.toHaveBeenCalled();
+      mockPrisma.user.create.mockRejectedValue(new Error("Connection refused"));
+      await expect(service.findOrCreate(identity)).rejects.toThrow(
+        "Connection refused",
+      );
     });
   });
 
