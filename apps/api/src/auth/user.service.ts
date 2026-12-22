@@ -1,16 +1,10 @@
-import {
-  Injectable,
-  UnauthorizedException,
-  BadRequestException,
-} from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import type { User } from "db/client";
 import { runWithoutOrgScope } from "db";
 
-interface UpsertUserInput {
-  googleSub: string;
-  email: string;
-}
+import type { GoogleIdentity } from "./auth.types";
+import { registeredOrganization } from "./workspace";
 
 export interface DepartmentAssignments {
   departmentIds: string[];
@@ -68,83 +62,50 @@ export class UserService {
     };
   }
 
-  /**
-   * Return an existing user (fast path) or provision a new one.
-   *
-   * New-user provisioning requires a pre-registered Organization whose
-   * `name` matches the email domain. The lookup uses `findUnique` because
-   * `Organization.name` carries a `@unique` constraint, making domain
-   * resolution unambiguous.
-   *
-   * Creation is made race-safe with a create → upsert fallback: if two
-   * concurrent OAuth callbacks race for the same `googleSub`, the second
-   * hits the unique constraint (P2002) and falls through to upsert, which
-   * no-ops on the existing row and returns it.
-   */
-  async findOrCreate(input: UpsertUserInput): Promise<User> {
-    // The whole flow runs before the caller's organization is known (it's
-    // what determines it, via the email domain lookup below), so it
-    // deliberately bypasses org scoping via `runWithoutOrgScope`.
+  /** Called with server-verified Google claims before the Organization scope exists. */
+  async findOrCreate(input: GoogleIdentity): Promise<User> {
+    const organizationId = registeredOrganization(input);
+    const { googleSub } = input;
+    const email = input.email.toLowerCase();
     return runWithoutOrgScope(async () => {
-      // Fast path: returning users skip the org lookup entirely.
-      const existing = await this.prisma.user.findUnique({
-        where: { googleSub: input.googleSub },
+      const organization = await this.prisma.organization.findUnique({
+        where: { id: organizationId },
       });
-      if (existing) {
-        return existing;
-      }
+      if (!organization) throw new UnauthorizedException();
 
-      // Validate email format – no PII in the error message.
-      const atIndex = input.email.indexOf("@");
-      if (atIndex <= 0) {
-        throw new BadRequestException("Invalid email format");
-      }
-      const domain = input.email.slice(atIndex + 1);
-      if (!domain) {
-        throw new BadRequestException("Invalid email format");
-      }
-
-      // Resolve organization by domain. Organization.name is @unique so
-      // findUnique is safe and semantically correct here.
-      const org = await this.prisma.organization.findUnique({
-        where: { name: domain },
-      });
-
-      if (!org) {
-        throw new UnauthorizedException(
-          `No organization provisioned for email domain "${domain}". ` +
-            "Contact your administrator to register your domain.",
-        );
-      }
-
-      // Atomic create with race-condition recovery.
-      // If a concurrent request already created this user, the unique
-      // constraint on googleSub raises P2002; we upsert to return the
-      // existing row without a second round-trip failure.
-      try {
-        return await this.prisma.user.create({
-          data: {
-            googleSub: input.googleSub,
-            email: input.email,
-            role: "member",
-            organizationId: org.id,
+      // Older records may preserve case. Prisma uses ILIKE for insensitive
+      // equality on PostgreSQL, so escape wildcard characters in addresses.
+      const collision = await this.prisma.user.findFirst({
+        where: {
+          googleSub: { not: googleSub },
+          email: {
+            equals: email.replace(/[%_]/g, "\\$&"),
+            mode: "insensitive",
           },
-        });
-      } catch (err) {
-        if (isPrismaUniqueConstraintError(err)) {
-          return await this.prisma.user.upsert({
-            where: { googleSub: input.googleSub },
-            update: {},
-            create: {
-              googleSub: input.googleSub,
-              email: input.email,
-              role: "member",
-              organizationId: org.id,
-            },
+        },
+        select: { id: true },
+      });
+      if (collision) throw new UnauthorizedException();
+
+      let user = await this.prisma.user.findUnique({ where: { googleSub } });
+      if (!user) {
+        try {
+          return await this.prisma.user.create({
+            data: { organizationId, googleSub, email, role: "member" },
           });
+        } catch (error) {
+          if (!isPrismaUniqueConstraintError(error)) throw error;
+          // Another callback may have won. Never link an email collision.
+          user = await this.prisma.user.findUnique({ where: { googleSub } });
         }
-        throw err;
       }
+      if (
+        !user ||
+        user.organizationId !== organizationId ||
+        user.email.toLowerCase() !== email
+      )
+        throw new UnauthorizedException();
+      return user;
     });
   }
 }

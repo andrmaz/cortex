@@ -19,12 +19,13 @@ import { GoogleAuthGuard } from "./guards/google-auth.guard";
 import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 import type {
   AuthenticatedUser,
+  GoogleIdentity,
   ExchangeSessionResponse,
   SessionResponseDto,
 } from "./auth.types";
 
 interface RequestWithUser extends Request {
-  user: AuthenticatedUser & { googleSub: string };
+  user: GoogleIdentity;
 }
 
 interface RequestWithJwtUser extends Request {
@@ -62,9 +63,7 @@ export class AuthController {
     const callbackUrl = new URL("/auth/callback", webUrl);
 
     try {
-      const { googleSub, email } = req.user;
-
-      const dbUser = await this.userService.findOrCreate({ googleSub, email });
+      const dbUser = await this.userService.findOrCreate(req.user);
 
       const authenticatedUser: AuthenticatedUser = {
         id: dbUser.id,
