@@ -25,10 +25,6 @@ MDX locally, starts a localhost bridge, and opens the hosted Plan UI with no
 sharing.
 [Source here](https://github.com/BuilderIO/agent-native/).
 
-<picture>
-  <img alt="Visual recap review surface animation" src="../../media/visual-recap.gif">
-</picture>
-
 ## What It Does
 
 - Reads the actual changed files and diff.

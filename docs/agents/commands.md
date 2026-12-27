@@ -22,4 +22,3 @@ Run commands from repo root unless otherwise specified.
 ## Current script gaps
 
 - `apps/api` does not yet provide stable package-local `dev`/`build`/`lint` scripts.
-- `packages/db` has no production-ready migration or test automation scripts yet.

@@ -40,12 +40,13 @@ Do not skip Browser mode when a UI path exists.
    - If it is not an allowed root, use a documented, explicitly authorized configuration that permits it, or a supported and explicitly authorized transfer from an allowed shared root into `.tools/qa-evidence/`, if available. Never silently broaden permissions or use path traversal, symlinks, or an unapproved transfer to bypass restrictions.
    - When no authorized MCP capture or transfer route reaches the worktree, a local-shell fallback is available if local browser automation is permitted and `agent-browser` with Chrome is installed. It is a separate browser session and does not inherit the user's authenticated browser; navigate to the confirmed target URL and reproduce the relevant state there. If authentication or another required state cannot be reproduced, report a blocker rather than implying the session is authenticated.
 
-     In PowerShell, create the ignored destination directory, open the target in that local session, then save directly to the worktree:
+     To save a full-page screenshot from PowerShell, create the ignored destination directory, open the target in the local session, and pass `body` and an absolute output path before `--full`:
 
      ```powershell
      New-Item -ItemType Directory -Force .tools\qa-evidence\issue-82 | Out-Null
      agent-browser open "<confirmed-target-url>"
-     agent-browser screenshot --full .tools\qa-evidence\issue-82\01-before.png
+     $png = Join-Path (Get-Location) '.tools\qa-evidence\issue-82\01-before.png'
+     agent-browser screenshot body $png --full
      ```
 
      Replace the URL with the target confirmed for the walkthrough. This route was smoke-tested in this worktree with `agent-browser` 0.45.0 and Chrome; the resulting PNG was shell-readable. That verifies local capture only, not app authentication or a GitHub upload. If the CLI is not installed and installation is allowed, install the official npm CLI with `npm install --global agent-browser`, then install its browser with `agent-browser install`. On Windows, if the user-local npm command is not on `PATH`, prefix both invocations with `& "$env:APPDATA\npm\agent-browser.cmd"` instead of changing permissions or the system `PATH`. This local-shell operation writes the image directly to the worktree; it does not broaden MCP roots or transfer a file across an MCP boundary.
