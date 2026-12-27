@@ -1,12 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { PassportStrategy } from "@nestjs/passport";
 import invariant from "invariant";
-import {
-  Strategy,
-  type VerifyCallback,
-  type Profile,
-} from "passport-google-oauth20";
-import type { AuthenticatedUser } from "../auth.types";
+import { Strategy, type Profile } from "passport-google-oauth20";
+import type { GoogleIdentity } from "../auth.types";
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
@@ -24,36 +20,22 @@ export class GoogleStrategy extends PassportStrategy(Strategy, "google") {
       clientSecret,
       callbackURL:
         process.env["GOOGLE_CALLBACK_URL"] ?? "/auth/google/callback",
-      scope: ["email", "profile"],
+      scope: ["openid", "email", "profile"],
     });
   }
 
   validate(
     _accessToken: string,
     _refreshToken: string,
-    profile: Profile,
-    done: VerifyCallback,
-  ): void {
-    // Require a verified email address – unverified emails must not be used
-    // for identity or domain-based org matching.
-    const verifiedEmail = profile.emails?.find(
-      (e) => e.verified === true,
-    )?.value;
-
-    if (!verifiedEmail) {
-      done(new Error("No verified email returned from Google"), undefined);
-      return;
+    profile: Pick<Profile, "id" | "emails"> & {
+      _json: Pick<Profile["_json"], "hd">;
+    },
+  ): GoogleIdentity {
+    const email = profile.emails?.find((e) => e.verified === true)?.value;
+    const hostedDomain = profile._json?.hd;
+    if (!profile.id || !email || !hostedDomain) {
+      throw new UnauthorizedException("Google Workspace identity required");
     }
-
-    // Forward the raw profile to the controller for DB upsert + JWT issuance.
-    const user: AuthenticatedUser & { googleSub: string } = {
-      id: "",
-      email: verifiedEmail,
-      googleSub: profile.id,
-      organizationId: "",
-      role: "member",
-    };
-
-    done(null, user);
+    return { googleSub: profile.id, email, hostedDomain };
   }
 }

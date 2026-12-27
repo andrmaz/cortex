@@ -1,3 +1,4 @@
+import { UnauthorizedException } from "@nestjs/common";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { GoogleStrategy } from "./google.strategy";
 
@@ -23,6 +24,29 @@ describe("GoogleStrategy", () => {
       } else {
         process.env[key] = value;
       }
+    }
+  });
+
+  it("requires a verified email, Google subject and hosted domain", () => {
+    const strategy = new GoogleStrategy();
+    const profile = {
+      id: "subject",
+      emails: [{ value: "alice@example.org", verified: true }],
+      _json: { hd: "example.org" },
+    };
+    expect(strategy.validate("", "", profile)).toEqual({
+      googleSub: "subject",
+      email: "alice@example.org",
+      hostedDomain: "example.org",
+    });
+    for (const invalid of [
+      { ...profile, _json: {} },
+      { ...profile, id: "" },
+      { ...profile, emails: [{ value: "alice@example.org", verified: false }] },
+    ]) {
+      expect(() => strategy.validate("", "", invalid)).toThrow(
+        UnauthorizedException,
+      );
     }
   });
 
