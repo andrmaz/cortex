@@ -74,12 +74,13 @@ export class UserService {
       if (!organization) throw new UnauthorizedException();
 
       // Older records may preserve case. Prisma uses ILIKE for insensitive
-      // equality on PostgreSQL, so escape wildcard characters in addresses.
+      // equality on PostgreSQL, so escape backslashes and wildcard characters
+      // in addresses.
       const collision = await this.prisma.user.findFirst({
         where: {
           googleSub: { not: googleSub },
           email: {
-            equals: email.replace(/[%_]/g, "\\$&"),
+            equals: email.replace(/\\/g, "\\\\").replace(/[%_]/g, "\\$&"),
             mode: "insensitive",
           },
         },
