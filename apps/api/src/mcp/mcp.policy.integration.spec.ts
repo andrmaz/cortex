@@ -1,3 +1,4 @@
+import { McpQueryService } from "./mcp-query.service";
 import { describe, expect, it, vi } from "vitest";
 import { fromPartial } from "@total-typescript/shoehorn";
 import { DeterministicEmbeddingProvider } from "../ingestion/embedding.provider";
@@ -71,10 +72,12 @@ function setup(policyDocument: unknown, searchRows = rows) {
   );
   const runtime = new PolicyRuntimeService(prisma, retrieval);
   const controller = new MCPController(
-    identity,
-    runtime,
-    new ContextBundleService(),
-    fromPartial<QueryLogService>({ record: vi.fn() }),
+    new McpQueryService(
+      identity,
+      runtime,
+      new ContextBundleService(),
+      fromPartial<QueryLogService>({ record: vi.fn() }),
+    ),
   );
   const req = fromPartial<RequestWithJwtUser>({ user });
   return { controller, req, findActivePolicy, searchChunks };

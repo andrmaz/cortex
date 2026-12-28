@@ -51,6 +51,7 @@ pnpm dev
 
 - [Cortex system and Admin Web diagrams](docs/architecture.md)
 - [Architecture decision records](docs/adr/)
+- [Claude.ai custom connector pilot](docs/claude-connector.md)
 
 ## Commands
 
