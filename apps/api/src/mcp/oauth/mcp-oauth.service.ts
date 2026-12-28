@@ -266,10 +266,8 @@ export class McpOAuthService {
     }
     const { sub, organizationId, scope, client_id, exp } = claims;
     if (
-      typeof sub !== "string" ||
-      !sub ||
-      typeof organizationId !== "string" ||
-      !organizationId ||
+      !isNonEmptyString(sub) ||
+      !isNonEmptyString(organizationId) ||
       typeof exp !== "number" ||
       scope !== QUERY_SCOPE ||
       client_id !== clientId
@@ -323,4 +321,8 @@ export class McpOAuthService {
       callback.searchParams.set(key, value);
     return callback.href;
   }
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0;
 }

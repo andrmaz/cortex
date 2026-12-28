@@ -24,14 +24,7 @@ export class McpOAuthGuard implements CanActivate {
     const res = http.getResponse<Response>();
     res.set("Cache-Control", "no-store");
 
-    const requestOrigin = req.headers.origin;
-    if (
-      requestOrigin &&
-      requestOrigin !== origin &&
-      requestOrigin !== new URL(CLAUDE_REDIRECT).origin
-    ) {
-      throw new ForbiddenException();
-    }
+    checkOrigin(req.headers.origin, origin);
 
     const token = /^Bearer ([^\s,]+)$/i.exec(
       req.headers.authorization ?? "",
@@ -52,5 +45,15 @@ export class McpOAuthGuard implements CanActivate {
       throw error;
     }
     return true;
+  }
+}
+
+function checkOrigin(requestOrigin: string | undefined, origin: string): void {
+  if (
+    requestOrigin &&
+    requestOrigin !== origin &&
+    requestOrigin !== new URL(CLAUDE_REDIRECT).origin
+  ) {
+    throw new ForbiddenException();
   }
 }
