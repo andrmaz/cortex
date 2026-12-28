@@ -1,4 +1,12 @@
-import { All, Controller, Logger, Req, Res, UseGuards } from "@nestjs/common";
+import {
+  All,
+  Controller,
+  HttpStatus,
+  Logger,
+  Req,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { Response } from "express";
@@ -20,6 +28,12 @@ export class McpHttpController {
     @Req() req: RequestWithJwtUser,
     @Res() res: Response,
   ): Promise<void> {
+    // The per-request transport has no standalone stream or session to close.
+    if (req.method !== "POST") {
+      res.set("Allow", "POST").status(HttpStatus.METHOD_NOT_ALLOWED).end();
+      return;
+    }
+
     const server = new McpServer({ name: "Cortex", version: "1.0.0" });
     server.registerTool(
       QUERY_SCOPE,

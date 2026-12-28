@@ -527,6 +527,35 @@ describe("MCP end-to-end: upload → index → query → cited response", () => 
     });
   });
 
+  it("offers OAuth discovery on an unauthenticated GET", async () => {
+    await request(app.getHttpServer())
+      .get("/mcp/http")
+      .set("Accept", "text/event-stream")
+      .expect(
+        "WWW-Authenticate",
+        `Bearer resource_metadata="${PUBLIC_URL}/.well-known/oauth-protected-resource/mcp/http"`,
+      )
+      .expect(401);
+    expect(prisma.queryLog.create).not.toHaveBeenCalled();
+  });
+
+  it.each(["get", "delete"] as const)(
+    "returns 405 for authenticated %s on the stateless MCP endpoint",
+    async (method) => {
+      const { client, accessToken } = await authorizeClient();
+      await client.close();
+
+      await request(app.getHttpServer())
+        [method]("/mcp/http")
+        .set("Authorization", "Bearer " + accessToken)
+        .set("Accept", "text/event-stream")
+        .timeout({ deadline: 2000 })
+        .expect(405)
+        .expect("Allow", "POST");
+      expect(prisma.queryLog.create).not.toHaveBeenCalled();
+    },
+  );
+
   it("discovers one read-only tool and cites the caller's uploaded Document through the SDK", async () => {
     const { client } = await authorizeClient();
     try {
