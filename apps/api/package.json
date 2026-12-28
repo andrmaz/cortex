@@ -29,6 +29,7 @@
     "bullmq": "^6.3.6",
     "db": "workspace:*",
     "express": "^5.2.1",
+    "google-auth-library": "^10.9.1",
     "invariant": "^2.2.4",
     "ioredis": "^6.0.0",
     "jsonwebtoken": "^9.0.3",

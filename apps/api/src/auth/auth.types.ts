@@ -1,7 +1,7 @@
-export interface GoogleProfile {
-  id: string;
-  displayName: string;
-  emails?: Array<{ value: string; verified: boolean }>;
+export interface GoogleIdentity {
+  googleSub: string;
+  email: string;
+  hostedDomain: string;
 }
 
 export interface JwtPayload {

@@ -79,6 +79,14 @@ describe("MCP Integration", () => {
   beforeAll(async () => {
     previousJwtSecret = process.env["JWT_SECRET"];
     process.env["JWT_SECRET"] = TEST_JWT_SECRET;
+    vi.stubEnv("CORTEX_MCP_PUBLIC_URL", "https://cortex.example.test");
+    vi.stubEnv("CORTEX_MCP_CLAUDE_CLIENT_ID", "claude-pilot");
+    vi.stubEnv(
+      "CORTEX_MCP_TOKEN_SECRET",
+      "test-mcp-secret-for-native-connector",
+    );
+    vi.stubEnv("GOOGLE_CLIENT_ID", "test-google-client");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "test-google-secret");
 
     const moduleRef = await Test.createTestingModule({
       imports: [MCPModule, AuthModule],
@@ -100,6 +108,7 @@ describe("MCP Integration", () => {
 
   afterAll(async () => {
     await app.close();
+    vi.unstubAllEnvs();
     if (previousJwtSecret === undefined) {
       delete process.env["JWT_SECRET"];
     } else {
@@ -443,6 +452,20 @@ describe("MCP Integration", () => {
   });
 
   describe("auth rejection", () => {
+    it("challenges unauthenticated Streamable HTTP requests before dispatch", async () => {
+      await request(app.getHttpServer())
+        .post("/mcp/http")
+        .send({ jsonrpc: "2.0", id: 1, method: "tools/call" })
+        .expect(
+          "WWW-Authenticate",
+          'Bearer resource_metadata="https://cortex.example.test/.well-known/oauth-protected-resource/mcp/http"',
+        )
+        .expect(401);
+
+      expect(mockPrisma.userDepartment.findFirst).not.toHaveBeenCalled();
+      expect(mockPrisma.queryLog.create).not.toHaveBeenCalled();
+    });
+
     it("returns 401 when Authorization header is missing", async () => {
       await request(app.getHttpServer())
         .post("/mcp")

@@ -1,3 +1,4 @@
+import { McpQueryService } from "./mcp-query.service";
 import { describe, it, expect, beforeEach, vi, type Mocked } from "vitest";
 import { fromAny, fromPartial } from "@total-typescript/shoehorn";
 import type { Request } from "express";
@@ -68,10 +69,12 @@ describe("MCPController", () => {
       record: vi.fn<QueryLogService["record"]>().mockResolvedValue(undefined),
     });
     controller = new MCPController(
-      identityService,
-      policies,
-      new ContextBundleService(),
-      queryLog,
+      new McpQueryService(
+        identityService,
+        policies,
+        new ContextBundleService(),
+        queryLog,
+      ),
     );
   });
 

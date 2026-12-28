@@ -23,6 +23,6 @@ import { PrismaModule } from "../prisma/prisma.module";
   ],
   controllers: [AuthController, MeController],
   providers: [AuthService, UserService, GoogleStrategy, JwtStrategy],
-  exports: [AuthService, JwtModule],
+  exports: [AuthService, JwtModule, UserService],
 })
 export class AuthModule {}
