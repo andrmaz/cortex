@@ -14,12 +14,12 @@ import { UserService } from "../../auth/user.service";
 import { registeredOrganization } from "../../auth/workspace";
 import { McpGoogleService } from "./mcp-google.service";
 import {
+  BROWSER_STATE_TTL_MS,
   CLAUDE_REDIRECT,
   McpOAuthConfig,
   QUERY_SCOPE,
 } from "./mcp-oauth.config";
 
-const BROWSER_TTL_MS = 5 * 60_000;
 const CODE_TTL_MS = 60_000;
 const TOKEN_TTL_SECONDS = 3600;
 const MAX_PENDING = 1024;
@@ -47,6 +47,10 @@ type BrowserState =
       identity: GrantIdentity;
       authorization: PendingAuthorization;
     };
+
+type GoogleSignInResult =
+  | { kind: "redirect"; url: string }
+  | { kind: "consent"; state: string };
 
 class ExpiringStore<T> {
   private readonly entries = new Map<string, { value: T; expiresAt: number }>();
@@ -123,7 +127,7 @@ export class McpOAuthService {
           challenge: input.code_challenge,
         },
       },
-      BROWSER_TTL_MS,
+      BROWSER_STATE_TTL_MS,
     );
     return { browserSecret, googleUrl: this.google.authorize(state, nonce) };
   }
@@ -132,7 +136,7 @@ export class McpOAuthService {
     state: string,
     browserSecret: string,
     code: string | undefined,
-  ) {
+  ): Promise<GoogleSignInResult> {
     const pending = this.takeBrowserState(state, browserSecret, "google");
     let identity: GrantIdentity;
     try {
@@ -150,7 +154,8 @@ export class McpOAuthService {
       identity = { sub: user.id, organizationId };
     } catch {
       return {
-        redirect: this.claudeCallback(pending.authorization, {
+        kind: "redirect",
+        url: this.claudeCallback(pending.authorization, {
           error: "access_denied",
         }),
       };
@@ -163,9 +168,9 @@ export class McpOAuthService {
         identity,
         authorization: pending.authorization,
       },
-      BROWSER_TTL_MS,
+      BROWSER_STATE_TTL_MS,
     );
-    return { consent };
+    return { kind: "consent", state: consent };
   }
 
   finishConsent(

@@ -17,8 +17,13 @@ import {
   ServerError,
   UnsupportedGrantTypeError,
 } from "@modelcontextprotocol/sdk/server/auth/errors.js";
+import type {
+  OAuthMetadata,
+  OAuthProtectedResourceMetadata,
+} from "@modelcontextprotocol/sdk/shared/auth.js";
 import { z } from "zod";
 import {
+  BROWSER_STATE_TTL_MS,
   CLAUDE_REDIRECT,
   CONSENT_PATH,
   GOOGLE_CALLBACK_PATH,
@@ -93,7 +98,7 @@ function consentPage(state: string): string {
 <body>
   <main>
     <h1>Connect Claude to Cortex</h1>
-    <p>Allow Claude to search Cortex and receive context and citations permitted by your Organization’s Policy.</p>
+    <p>Allow Claude to search Cortex and receive context and citations permitted by your Organization’s Policy. You’ll return to <strong>claude.ai</strong>.</p>
     <form method="post" action="${CONSENT_PATH}">
       <input type="hidden" name="state" value="${state}">
       <button name="decision" value="approve">Allow read access</button>
@@ -112,7 +117,7 @@ export class McpOAuthController {
   ) {}
 
   @Get(".well-known/oauth-protected-resource" + MCP_HTTP_PATH)
-  resourceMetadata() {
+  resourceMetadata(): OAuthProtectedResourceMetadata {
     const { origin, resource } = this.config.require();
     return {
       resource,
@@ -124,7 +129,7 @@ export class McpOAuthController {
   }
 
   @Get(".well-known/oauth-authorization-server")
-  serverMetadata() {
+  serverMetadata(): OAuthMetadata {
     const { origin } = this.config.require();
     return {
       issuer: origin,
@@ -197,20 +202,18 @@ export class McpOAuthController {
       secret,
       parsed.data.code,
     );
-    if (result.redirect) {
+    if (result.kind === "redirect") {
       res
         .clearCookie(BROWSER_COOKIE, BROWSER_COOKIE_OPTIONS)
-        .redirect(result.redirect);
+        .redirect(result.url);
       return;
     }
-    if (!result.consent)
-      throw new ServerError("Authorization is temporarily unavailable");
     this.setBrowserCookie(res, secret);
     res.set(
       "Content-Security-Policy",
       "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     );
-    res.type("html").send(consentPage(result.consent));
+    res.type("html").send(consentPage(result.state));
   }
 
   @Post(CONSENT_PATH)
@@ -285,7 +288,7 @@ export class McpOAuthController {
   private setBrowserCookie(res: Response, secret: string): void {
     res.cookie(BROWSER_COOKIE, secret, {
       ...BROWSER_COOKIE_OPTIONS,
-      maxAge: 5 * 60_000,
+      maxAge: BROWSER_STATE_TTL_MS,
     });
   }
 }

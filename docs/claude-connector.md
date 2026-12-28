@@ -15,7 +15,15 @@ Use a separate pilot Organization and content suitable for sharing with Claude. 
 
 ## Add, connect and reauthorize
 
-Claude.ai Free supports one custom connector. Use a Claude.ai browser account with that slot available. In **Customize → Connectors**, choose **Add custom connector**, enter the name and `https://cortex.example.org/mcp/http`, then open the advanced OAuth settings to enter the registered client ID. Use **Connect**, choose the enrolled Google Workspace identity, and select **Allow read access** on the Cortex consent page. Start a chat, enable Cortex in the chat’s connectors and ask Claude to use Cortex to answer the fictional handbook question. [Anthropic’s custom connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), [Anthropic’s connector authentication guide](https://claude.com/docs/connectors/building/authentication).
+Claude.ai Free supports one custom connector. Use a Claude.ai browser account with that slot available.
+
+1. Open the **Connectors** page in Claude.ai. Select **+ Add**, then **Add custom connector**.
+2. Enter `https://cortex.example.org/mcp/http` with your staging hostname, then select **Continue**.
+3. Under **Sign-in method**, select **OAuth** and **Your own OAuth client**. Enter the registered Cortex client ID, leave the client secret blank, then select **Add**.
+4. Choose **Connect**, select your enrolled Google Workspace identity, and select **Allow read access** on the Cortex consent page.
+5. Start a chat. Open **+ → Connectors**, enable Cortex and ask Claude to use it to answer the fictional handbook question.
+
+[Anthropic’s custom connector setup](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), [Anthropic’s connector authentication guide](https://claude.com/docs/connectors/building/authentication).
 
 Cortex issues an access token for one hour and requires a new browser authorization when it expires. Use **Connect** again from the Cortex connector entry. If Claude still shows the old connection, disconnect it and reconnect using the same client configuration. Restart the browser authorization if the API was restarted during sign-in, the browser step expired, or the one-minute authorization code expired. This pilot uses manual reauthorization.
 

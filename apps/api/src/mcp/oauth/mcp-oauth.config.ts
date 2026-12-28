@@ -7,6 +7,7 @@ export const QUERY_SCOPE = "query_context";
 export const MCP_HTTP_PATH = "/mcp/http";
 export const GOOGLE_CALLBACK_PATH = "/mcp/oauth/google/callback";
 export const CONSENT_PATH = "/mcp/oauth/consent";
+export const BROWSER_STATE_TTL_MS = 5 * 60_000;
 
 interface ConnectorConfig {
   origin: string;

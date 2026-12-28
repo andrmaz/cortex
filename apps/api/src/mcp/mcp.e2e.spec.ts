@@ -244,7 +244,13 @@ function makeFakePrisma() {
   prisma.$transaction.mockImplementation(async (fn: (tx: unknown) => unknown) =>
     fn(prisma),
   );
-  return prisma;
+  return {
+    prisma,
+    resetUploads() {
+      docs.length = 0;
+      chunks.length = 0;
+    },
+  };
 }
 
 class MockGoogleStrategy {
@@ -264,7 +270,7 @@ describe("MCP end-to-end: upload → index → query → cited response", () => 
   let app: INestApplication;
   let sources: SourceService;
   let ingestion: DocumentIngestionService;
-  const prisma = makeFakePrisma();
+  const { prisma, resetUploads } = makeFakePrisma();
 
   beforeAll(async () => {
     vi.stubEnv("JWT_SECRET", SECRET);
@@ -338,14 +344,12 @@ describe("MCP end-to-end: upload → index → query → cited response", () => 
 
   let docA: string;
 
-  beforeAll(async () => {
-    docA = await upload("org_a", "src-a", "Org A uses modular monolith.");
-    await upload("org_b", "src-b", "Org B secret roadmap.");
-  });
-
-  beforeEach(() => {
+  beforeEach(async () => {
+    resetUploads();
     prisma.queryLog.create.mockClear();
     prisma.searchChunksBySimilarity.mockClear();
+    docA = await upload("org_a", "src-a", "Org A uses modular monolith.");
+    await upload("org_b", "src-b", "Org B secret roadmap.");
   });
 
   afterEach(() => {
@@ -443,6 +447,7 @@ describe("MCP end-to-end: upload → index → query → cited response", () => 
     const { callback, cookie } = await googleCallback();
     expect(callback.status).toBe(200);
     expect(callback.text).toContain("Allow read access");
+    expect(callback.text).toContain("<strong>claude.ai</strong>");
     const state = /name="state" value="([^"]+)"/.exec(callback.text)?.[1];
     expect(state).toBeTruthy();
     const res = await request(app.getHttpServer())
@@ -647,7 +652,7 @@ describe("MCP end-to-end: upload → index → query → cited response", () => 
         arguments: { query: "handbook" },
       });
       expect(active.structuredContent).toMatchObject({
-        decision: expect.stringMatching(/^(allow|redact)$/),
+        decision: "allow",
       });
       const unassigned = await client.callTool({
         name: "query_context",
